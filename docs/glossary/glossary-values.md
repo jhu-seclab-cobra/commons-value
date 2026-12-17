@@ -52,6 +52,13 @@ The value family: the closed set of data items the library represents, serialize
 | `Unsure.NUM` | Any integer or floating-point number. | none | none | none |
 | `Unsure.BOOL` | Any boolean. | none | none | none |
 
+## Lists
+
+### Persistent list of trees
+- **Definition:** An ordered sequence represented by complete binary trees in which prepending an entry shares earlier trees and leaves earlier versions available.
+- **Example:** Prepending `c` to the two single-entry trees `b` and `a` gives one tree with root `c`, left child `b` and right child `a`.
+- **Source:** `StoredTrees.kt` `StoredTrees`, `StoredTreeLink`, `StoredTree`
+
 ## Serialization
 
 ### Type Tag

@@ -16,7 +16,7 @@ commons-value is the Value type system for the Cobra static analysis engine, pro
 - **Connections:** Language adapters → commons-value Value → cross-module consumers (graph storage, constraint solvers, reporters) / storage layer / transport layer
 
 **Scope Boundaries**
-- **Owned:** Value type definitions, inter-value-type conversions, platform-type-to-Value conversions, value serialization and deserialization
+- **Owned:** Value type definitions, inter-value-type conversions, platform-type-to-Value conversions, value serialization and deserialization, the [Persistent list of trees](glossary/glossary-values.md#persistent-list-of-trees)
 - **Not Owned:** Source language type systems, language-specific type juggling/casting, language adapter layers (owned by each analysis module), business logic, graph structural schemas, storage engines, network transport protocols
 
 ## 2. Concepts
@@ -65,6 +65,11 @@ Source Language                  commons-value Value                    Cross-Mo
 - **Scope:** Typed uncertainty markers for primitives only. Excludes collection-level uncertainty.
 - **Relationships:** Subtype of Primitive Value. Used by pattern matching consumers.
 
+- **Name:** [Persistent list of trees](glossary/glossary-values.md#persistent-list-of-trees)
+- **Role:** lets consumers retain earlier sequences as they record new entries.
+- **Scope:** The library owns the shared structure. Consumers choose how to capture, encode and interpret each entry.
+- **Relationships:** A typed root holds captured entries. The interchange form uses nested Collection Value instances.
+
 - **Name:** conversion
 - **Role:** maps supported native inputs to the Value family.
 - **Scope:** Platform-to-Value conversions for supported types. Excludes source-language-specific coercion rules.
@@ -91,6 +96,8 @@ Source Language                  commons-value Value                    Cross-Mo
 **Internal Processing Flow**
 
 Consumers construct and exchange Value instances, then pass them to a serializer for storage or transport; [serializer design](design-serializer.md) owns the API.
+
+Consumers can prepend a captured entry or encode it into a list for interchange. On import, the [tree operations](spec-trees.md) check the structure and pass each entry to the consumer for capture.
 
 ## 4. Scenarios
 

@@ -8,8 +8,10 @@
 | [design-conversions.md](design-conversions.md) | Conversion extension functions, range checks, and exception types |
 | [design-primitive.md](design-primitive.md) | Design overview and Primitive Value type specifications |
 | [design-serializer.md](design-serializer.md) | IValSerializer interface, serializer implementations, and wire-format helpers |
+| [design-trees.md](design-trees.md) | Typed roots, checked list reads and entry conversion |
 | [spec-copy.md](spec-copy.md) | Spec copy reference |
 | [spec-serialization.md](spec-serialization.md) | Spec serialization reference |
+| [spec-trees.md](spec-trees.md) | Weighted prepend, checked decoding and preorder traversal |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
 | [llms.txt](llms.txt) | Agent-facing API index linking llms/ module docs |

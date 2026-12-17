@@ -9,6 +9,7 @@
 | [Collection Value](glossary/glossary-values.md#collection-value) | Groups nested values under collection-specific operations. | Created empty, from existing values, or decoded from material; a range exists for any two integer bounds. |
 | [Uncertain Value](glossary/glossary-values.md#uncertain-value) | Supplies unknown primitive content for consumer pattern matching. | Selected by placeholder identifier, inferred from an example primitive, or chosen by kind. |
 | [Type Tag](glossary/glossary-values.md#type-tag) | Selects the interpretation of an encoded payload. | Fixed set declared by the serialization format; one or more per value kind. |
+| [Persistent list of trees](glossary/glossary-values.md#persistent-list-of-trees) | Preserves each version of an ordered sequence. | Empty or rooted at the first tree. |
 
 ## Relations
 
@@ -39,4 +40,12 @@
 - Map keys are well-formed UTF-16 text: serialization rejects a key holding an unpaired surrogate.
 - Deserialization consumes its material exactly: a well-formed encoding followed by trailing content is malformed.
 
-Rationale: [concept.md](concept.md). Implementation mapping: [design-primitive.md](design-primitive.md).
+### Persistent list of trees
+
+- A tree's weight is its entry count. It lies between 1 and 2³¹ − 1 inclusive and is one less than a power of two.
+- A tree of weight 1 has no children. A tree of greater weight w has two children of weight (w − 1) / 2.
+- Weights increase strictly from the first tree to the last, except that the first two may be equal.
+- Reading each tree in preorder from first to last gives the entries from newest to oldest.
+- Each retained version shares only entries and structure that its owner keeps stable.
+
+See the [concepts](concept.md), [Value types](design-primitive.md) and [tree operations](design-trees.md).
