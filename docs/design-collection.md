@@ -21,10 +21,10 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 ### Mutable Collection Contract (ListVal, SetVal, MapVal)
 
 - Each class implements the matching Kotlin mutable collection interface by delegating to `core`; all interface members and stdlib collection extensions apply. No hand-written re-implementations of interface members exist.
-- The primary constructor adopts the passed container (shared ownership: later external mutation of the container mutates the value). Secondary constructors copy the outer container and share its elements; `deepCopy()` recursively copies mutable descendants.
+- The primary constructor adopts the supplied backing container. The caller and the Value see each other's mutations. Secondary constructors allocate a new outer container and share the supplied elements or map values. Use [structural copying](spec-copy.md) to obtain independent mutable descendants.
 - `equals`/`hashCode` follow the JDK collection contract: a value equals any `List`/`Set`/`Map` with equal content (matching `AbstractList`/`AbstractSet`/`AbstractMap` semantics), so equality is symmetric with plain collections.
 - No copy-returning `plus`/`minus` members: `+=` resolves to the stdlib `plusAssign` (in-place); copies are taken via the copying constructors or `deepCopy()`.
-- At a boundary retaining fixed content, the caller captures mutable descendants into private ownership. A read-only Kotlin collection interface does not prevent mutation through aliases. Legacy public reads return an independent copy when they expose mutable content; graph schema adapters may instead capture an immutable record. Existing mutable interfaces, adopting primary constructors and outer-copying secondary constructors remain unchanged.
+- A caller that retains fixed content must take private ownership of mutable descendants. A read-only interface cannot prevent mutation through other references. At such a boundary, return an independent copy on each public read of mutable content or capture an immutable record in the graph schema adapter.
 - Mutable-element caveat (JDK set semantics): mutating a collection while it is an element of a `SetVal` corrupts membership. Documented, not enforced.
 - Value graphs must stay acyclic. Construction does not prevent cycles; `deepCopy` and serialization reject them at the `MAX_NESTING_DEPTH` bound.
 
@@ -38,7 +38,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 - `core: ArrayList<IValue>` — The internal list storage.
 
 **Constructors:**
-- `ListVal(core: ArrayList<IValue>)` — Primary constructor (adopts).
+- `ListVal(core: ArrayList<IValue>)` — Primary constructor.
 - `ListVal()` — Empty list.
 - `ListVal(size: Int)` — Pre-sized empty list.
 - `ListVal(value: List<IValue>)` — Copy from list.
@@ -48,7 +48,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 
 | Method | Behavior | Input | Output | Errors |
 |--------|----------|-------|--------|--------|
-| `deepCopy()` | Recursive structural copy | — | `ListVal` | `IllegalArgumentException` on nesting deeper than `MAX_NESTING_DEPTH` (including cyclic value graphs) |
+| `deepCopy()` | Recursive structural copy | — | `ListVal` | `IllegalArgumentException` if a mutable container exceeds [the depth limit](#open-gaps), including in a cycle |
 
 `subList` keeps the `MutableList` contract: a live view backed by this list.
 
@@ -62,7 +62,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 - `core: LinkedHashSet<IValue>` — The internal set storage (preserves insertion order).
 
 **Constructors:**
-- `SetVal(core: LinkedHashSet<IValue>)` — Primary constructor (adopts).
+- `SetVal(core: LinkedHashSet<IValue>)` — Primary constructor.
 - `SetVal()` — Empty set.
 - `SetVal(size: Int)` — Pre-sized empty set.
 - `SetVal(value: Collection<IValue>)` — Copy from collection.
@@ -73,7 +73,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 
 | Method | Behavior | Input | Output | Errors |
 |--------|----------|-------|--------|--------|
-| `deepCopy()` | Recursive structural copy | — | `SetVal` | `IllegalArgumentException` on nesting deeper than `MAX_NESTING_DEPTH` (including cyclic value graphs) |
+| `deepCopy()` | Recursive structural copy | — | `SetVal` | `IllegalArgumentException` if a mutable container exceeds [the depth limit](#open-gaps), including in a cycle |
 
 ---
 
@@ -85,7 +85,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 - `core: LinkedHashMap<String, IValue>` — The internal map storage (String keys only; preserves insertion order, so iteration and serialized output are deterministic).
 
 **Constructors:**
-- `MapVal(core: LinkedHashMap<String, IValue>)` — Primary constructor (adopts).
+- `MapVal(core: LinkedHashMap<String, IValue>)` — Primary constructor.
 - `MapVal()` — Empty map.
 - `MapVal(size: Int)` — Pre-sized empty map.
 - `MapVal(value: Map<String, IValue>)` — Copy from map.
@@ -97,7 +97,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 
 | Method | Behavior | Input | Output | Errors |
 |--------|----------|-------|--------|--------|
-| `deepCopy()` | Recursive structural copy | — | `MapVal` | `IllegalArgumentException` on nesting deeper than `MAX_NESTING_DEPTH` (including cyclic value graphs) |
+| `deepCopy()` | Recursive structural copy | — | `MapVal` | `IllegalArgumentException` if a mutable container exceeds [the depth limit](#open-gaps), including in a cycle |
 
 `keys`/`values`/`entries` are the `MutableMap` properties; `MapVal` declares no function forms of them and no copy-returning `plus`/`minus`.
 
@@ -140,6 +140,6 @@ See [the shared error contract](design-conversions.md#exception--error-types) fo
 
 ## Open Gaps
 
-- **Boundary ownership cost.** On small and large nested values with shared descendants, vary expanded payload and alias mutations after capture. Count copied occurrences, allocations, repeated hash/equality visits and retained shared payload bytes. Pass when captured content survives caller mutation, legacy copies remain independent, and equal values retain their equality/hash contract; stop on an alias escape or changed equality. Capture and equal-input comparison remain O(expanded payload); their allocation and retained-sharing costs remain unmeasured.
+- **Boundary ownership cost.** How much memory do [capture and comparison](performance.md#boundary-ownership) allocate and retain as the number of shared descendants and their expanded size vary?
 
-- The model's uniform nesting limit counts every Value occurrence; `IValue.deepCopy(depth)` returns immutable leaves without calling `checkNestingDepth`, while container overrides validate their own depth. A primitive leaf at depth 1001 can therefore be copied beneath a container at depth 1000 although serialization rejects it; [the copy specification](spec-copy.md#implementation-mapping) describes this implementation difference.
+- The [copy depth limit](spec-copy.md#steps) applies to every Value occurrence. The `ListVal`, `SetVal` and `MapVal` overrides check their depth, but `IValue.deepCopy(depth)` returns a Primitive Value or `RangeVal` unchanged even at depth 1001 beneath a container at depth 1000.

@@ -17,7 +17,8 @@
 |----------|-----------|-------------|---------|
 | contains | Collection → Value | one-to-many | Collection holds values (recursive nesting allowed) |
 | converts-to | Platform type → Value | many-to-one | One-way mapping from platform-native types to Value instances |
-| serializes-as | Value → Material | one-to-one | Value encodes to binary or text format via Type Tag |
+| serializes-as | Value → material | One output per supported input | For a fixed serializer and iteration order, each serializable Value produces one encoding. |
+| decodes-to | material → Value | Many-to-one | Each input accepted by a serializer yields one Value. Different [length spellings](design-serializer.md#dftcharbufferserializerimpl) can yield the same string. |
 
 ## Invariants
 
@@ -34,9 +35,9 @@
 - Two integer values with equal content are equal. Two floating-point values with equal content are equal.
 - Primitive Value instances form a total order. Kinds rank null < boolean < numeric < string < uncertain; the two numeric kinds order as one family by exact numeric value, with NaN above every number. Order-equivalence does not imply equality: equal-valued members of different numeric kinds compare as equivalent yet remain distinct values.
 - Supported Value graphs are acyclic and may share descendants; copying and serialization visit each occurrence and do not preserve sharing identity.
-- Supported expanded Value occurrences have depth at most 1000, counting the root as zero; serialization, deserialization and structural copy reject deeper inputs. The copy implementation difference is recorded in [collection Open Gaps](design-collection.md#open-gaps).
-- A string value is canonical: each well-formed UTF-8 sequence of its bytes is its character, and each other byte 80..FF is one unpaired unit U+DC80..U+DCFF. `StrVal` construction canonicalizes, and `toByteArray()` and `ByteArray.strVal` convert between a string value and its bytes.
-- An unpaired surrogate outside U+DC80..U+DCFF in a constructor argument stays in the string value; `toByteArray()` gives the three bytes of its generalized UTF-8 form, and `ByteArray.strVal` never gives such a surrogate. Serialization rejects a string value holding one.
+- The maximum supported depth of any Value occurrence is 1000, counting the root as zero. Serialization, deserialization and [structural copying](spec-copy.md#steps) must reject deeper inputs. See the [copy implementation gap](design-collection.md#open-gaps).
+- The [canonical text of a byte sequence](design-conversions.md#primitiveconversions-extension-functions) contains one character per well-formed UTF-8 sequence and one unpaired unit U+DCXX per remaining byte XX in 80..FF. Converting this text back to bytes preserves the sequence.
+- A string formed from text preserves each unpaired surrogate outside U+DC80..U+DCFF. Its [byte representation](design-primitive.md#strval) uses three generalized UTF-8 bytes per such surrogate. Decoding bytes never produces such a surrogate, and serialization rejects any string that contains one.
 - Map keys are well-formed UTF-16 text: serialization rejects a key holding an unpaired surrogate.
 - Deserialization consumes its material exactly: a well-formed encoding followed by trailing content is malformed.
 

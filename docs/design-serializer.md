@@ -54,7 +54,11 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 
 **Responsibility:** Stateless singleton serializer converting IValue to/from `CharBuffer` using human-readable text format.
 
-**Serialization Format:** Null, boolean and uncertain forms are tag-only; numbers and ranges are delimiter-terminated; collections have hexadecimal element counts. A string without an unpaired unit U+DC80..U+DCFF is `Str:<hex UTF-16 length>:<text>`; a string holding one is `StrB:<hex byte count>:<two lowercase hex digits per byte of StrVal.toByteArray()>`, which is ASCII. The `StrB` byte count is the spelling `Int.asHexString()` emits, lowercase without sign or leading zero, and decoding rejects any other spelling, so each value has one `StrB` material. The `Str` length and the container counts are read by `String.asHexInt()`, which accepts every unsigned hexadecimal spelling; their reader is unchanged. Maps encode each key in the `Str` frame, after the well-formed UTF-16 check, with an `=` delimiter; a key in any other frame is malformed.
+**Serialization Format:** Null, boolean and uncertain forms carry only a Type Tag and a colon. Numbers and ranges end with a colon. Lists, sets and maps carry a hexadecimal element count.
+
+- `Str:<hex UTF-16 length>:<text>` carries well-formed UTF-16 text. A map key must use this frame followed by `=`.
+- `StrB:<hex byte count>:<hex bytes>` carries a string with an unpaired unit U+DC80..U+DCFF. Each byte of `StrVal.toByteArray()` occupies two lowercase hexadecimal digits.
+- The encoder writes lengths and counts in lowercase hexadecimal without a sign or leading zeros. The decoder requires this spelling for the `StrB` byte count. For `Str` lengths and container counts it accepts unsigned hexadecimal spellings allowed by `String.asHexInt()`, including uppercase digits and leading zeros, subject to [size validation](#wirevalidation-validation-helpers).
 
 ---
 
@@ -86,7 +90,7 @@ Internal validation helpers shared by the serializer implementations.
 
 **`StrVal.stringTag(): Type`** -- The tag of a string value's frame: `STR_BYTES` when `core` holds an unpaired unit U+DC80..U+DCFF and `STR` otherwise; throws `IllegalArgumentException` when `core` holds an unpaired surrogate outside U+DC80..U+DCFF, whose bytes read back as another value. The three serializers select the frame of every string value through it.
 
-**`StrVal.holdsByteOutsideUtf8(): Boolean`** -- Whether `core` holds an unpaired unit U+DC80..U+DCFF, `core.indexOfByteOutsideUtf8() >= 0`. Decoding a `STR_BYTES` payload rejects a value for which it is `false`, and decoding a binary `STR` payload rejects a value for which it is `true`, so each value has one material per format.
+**`StrVal.holdsByteOutsideUtf8(): Boolean`** -- Reports whether `core` contains an unpaired unit U+DC80..U+DCFF. Decoding requires `true` for `STR_BYTES` and `false` for binary `STR`. Each serializable string has one Type Tag even when the [text format](#dftcharbufferserializerimpl) accepts several spellings of its length.
 
 **`decodeMaterial(block: () -> T): T`** -- Runs a deserialization body and rethrows every decoding failure (`BufferUnderflowException`, `NumberFormatException`, `CharacterCodingException`, `IllegalArgumentException`) as `ValFormatException` with the original cause. Wraps the body of every `deserialize` implementation.
 
@@ -132,7 +136,7 @@ result
 
 ## Open Gaps
 
-- **Adapter round trips.** Exercise empty, nested and shared mutable legacy values, every existing type tag, depth limits and malformed material through each serializer and the consuming schema adapter. Count encoded/decoded occurrences and bytes, allocations and retained intermediate material. Pass when values, type tags and schema-defined references round-trip exactly and malformed inputs fail before visibility; stop on changed content, a lost reference, accepted malformed material or an alias exposed by conversion. No adapter saving is established by the existing serializer timings.
+- **Adapter round trips.** How much memory do the serializer and the consuming schema adapter each allocate, and how much intermediate material do they retain during a [round trip](performance.md#adapter-round-trips)?
 
 - The serializers recurse through nested containers and may retain intermediate material at multiple depths; [the specification](spec-serialization.md#complexity) bounds this work in terms of expanded occurrences and bytes, rather than distinct object identities.
 - SerializerPerformanceTest discards timed results and uses heap deltas after GC; those measurements do not establish allocation per operation or a current throughput comparison.

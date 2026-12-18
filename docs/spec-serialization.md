@@ -32,7 +32,7 @@ Decoding consumes bounded material and counts, or rejects malformed input; recur
 
 ## Complexity
 
-Let b be the bytes or UTF-16 code units of material, n the expanded Value-occurrence count, and d the depth.
-Nested material construction has a conservative O(d × (b + n)) time and storage bound because intermediate child material may be copied by ancestors.
-Decoding has O(d × (b + n)) as a conservative traversal/copy bound, plus container hashing costs and returned storage; numeric parsing costs depend on numeric text length.
-These bounds count expanded occurrences rather than distinct source objects.
+Let b be the material length in bytes or UTF-16 code units, n the number of Value occurrences after expanding shared references, and d the maximum depth, with the root at depth zero.
+Nested material construction has a conservative O((d + 1) × (b + n)) time and storage bound because intermediate child material may be copied by ancestors.
+Decoding takes at most O((d + 1) × (b + n)) work for traversal and copying. Container hashing and storage for the result are additional costs. Numeric parsing depends on the length of the numeric text.
+Each occurrence contributes work at its own level and may contribute at each of its ancestors, for at most d + 1 levels.

@@ -9,7 +9,7 @@ Repeated references are copied at every occurrence rather than preserved as shar
 ## Steps
 
 1. Begin at depth zero.
-2. Reject depth greater than 1000 before producing the copied occurrence.
+2. Reject any occurrence deeper than 1000 before copying it (see the [depth check for immutable leaves](design-collection.md#open-gaps)).
 3. Return a Primitive Value or immutable integer range unchanged.
 4. Allocate an empty container of the same form, preserving iteration order.
 5. Copy each contained Value at depth plus one and insert the result under its original position or map key.
@@ -32,8 +32,3 @@ For a cycle, depth eventually exceeds the guard and raises IllegalArgumentExcept
 Let n be the number of occurrences after expanding repeated references, d the maximum mutable-container depth, and c the copied container storage.
 The traversal takes O(n) operations and O(c + d) space, excluding content-dependent hashing in sets and maps.
 The number of occurrences may exceed the number of distinct source objects.
-
-## Implementation Mapping
-
-The accepted depth check in step 2 applies to every occurrence. The implementation checks mutable-container depth but returns a primitive leaf without that check, while serializers check every encoded or decoded Value occurrence.
-The uniform model bound and this boundary differ at leaves; [the collection design](design-collection.md#open-gaps) records that implementation gap without changing the model's accepted bound.

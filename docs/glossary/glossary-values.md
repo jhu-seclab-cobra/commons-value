@@ -11,6 +11,8 @@ The value family: the closed set of data items the library represents, serialize
 - **Example:** `StrVal("a")` → a value of the string form.
 - **Source:** `IValue.kt` `IValue`
 
+## Primitive Value forms
+
 ### Primitive Value
 - **Is a:** Value
 - **Definition:** A Value with atomic content in one of six forms: string, integer, floating-point, boolean, null or uncertain.
@@ -26,6 +28,8 @@ The value family: the closed set of data items the library represents, serialize
 | `NullVal` | The null scalar. | none | none | none |
 | `Unsure` | A primitive placeholder with unknown content. | none | none | none |
 
+## Collection Value forms
+
 ### Collection Value
 - **Is a:** Value
 - **Definition:** A Value that aggregates other Value instances in one of four forms, an ordered list, a set, a string-keyed map or an integer range, whose elements may themselves be Collection Value instances.
@@ -38,6 +42,8 @@ The value family: the closed set of data items the library represents, serialize
 | `SetVal` | A mutable set of Value instances. | none | none | none |
 | `MapVal` | A mutable string-keyed mapping to Value instances. | none | none | none |
 | `RangeVal` | An inclusive integer interval. | none | none | none |
+
+## Uncertain Value forms
 
 ### Uncertain Value
 - **Is a:** Primitive Value

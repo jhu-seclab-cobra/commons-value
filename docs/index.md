@@ -16,5 +16,5 @@
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
 | [llms.txt](llms.txt) | Agent-facing API index linking llms/ module docs |
 | [llms/index.md](llms/index.md) | Llms/index reference |
-| [performance.md](performance.md) | Serialization benchmarks, optimization state, and known bottlenecks |
+| [performance.md](performance.md) | Performance suite and measurement contract for serialization and capture |
 | [references.bib](references.bib) | References reference |

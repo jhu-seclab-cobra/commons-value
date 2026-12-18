@@ -24,7 +24,7 @@ val restored = serializer.deserialize(bytes)
 
 - **`DftByteArraySerializerImpl : IValSerializer<ByteArray>`** -- Singleton. Compact binary encoding to `ByteArray`.
 - **`DftByteBufferSerializerImpl : IValSerializer<ByteBuffer>`** -- Singleton. Binary encoding to `ByteBuffer`.
-- **`DftCharBufferSerializerImpl : IValSerializer<CharBuffer>`** -- Singleton. Human-readable text encoding to `CharBuffer`. Format: `TYPE:value:`.
+- **`DftCharBufferSerializerImpl : IValSerializer<CharBuffer>`** -- Singleton that encodes each Value in the [text format for its kind](../design-serializer.md#dftcharbufferserializerimpl).
 
 ### Error Contract (all three implementations)
 

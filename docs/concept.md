@@ -70,16 +70,6 @@ Source Language                  commons-value Value                    Cross-Mo
 - **Scope:** The library owns the shared structure. Consumers choose how to capture, encode and interpret each entry.
 - **Relationships:** A typed root holds captured entries. The interchange form uses nested Collection Value instances.
 
-- **Name:** conversion
-- **Role:** maps supported native inputs to the Value family.
-- **Scope:** Platform-to-Value conversions for supported types. Excludes source-language-specific coercion rules.
-- **Relationships:** Bridges platform types and Value.
-
-- **Name:** serializer
-- **Role:** encodes and reconstructs Values for storage or transport.
-- **Scope:** All value types in binary and text formats. Excludes transport protocols and storage engines.
-- **Relationships:** Consumes Value and Type Tag. Produces serialized materials.
-
 - **Name:** [Type Tag](glossary/glossary-values.md#type-tag)
 - **Role:** lets a decoder distinguish the serialized Value form.
 - **Scope:** Tags for all concrete value kinds. Excludes runtime type information beyond serialization.
@@ -89,13 +79,13 @@ Source Language                  commons-value Value                    Cross-Mo
 
 **Data Contracts**
 
-- **With Language Adapters:** Provides the Value sealed hierarchy as Value family. Adapters map source language types to Value instances using conversion. Language-specific semantics (type juggling, implicit casting, overflow) are the adapter's responsibility.
+- **With Language Adapters:** Adapters convert supported platform inputs to Value instances. Each adapter applies its source language's rules for type juggling, implicit casts and overflow.
 - **With Cross-Module Consumers:** Provides Value for language-neutral content and interchange. Graph structural records belong to graph or consumer schemas; their adapters convert to Value at compatibility and serialization boundaries.
-- **With Storage/Transport Layer:** Provides serializer to encode values into binary or text materials for persistence or transmission.
+- **With Storage/Transport Layer:** Storage and transport services exchange binary or text material with consumers.
 
 **Internal Processing Flow**
 
-Consumers construct and exchange Value instances, then pass them to a serializer for storage or transport; [serializer design](design-serializer.md) owns the API.
+Consumers construct and exchange Value instances. For storage or transport, they use the [serializer interface](design-serializer.md) to [encode and decode](spec-serialization.md) those instances.
 
 Consumers can prepend a captured entry or encode it into a list for interchange. On import, the [tree operations](spec-trees.md) check the structure and pass each entry to the consumer for capture.
 

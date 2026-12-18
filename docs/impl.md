@@ -6,8 +6,8 @@
 
 ## Developer Instructions
 
-- `IntVal` is Long-backed. `FloatVal` is Double-backed.
-- `String.intVal` uses `toLongOrNull()` for parsing. `String.floatVal` uses `toDoubleOrNull()`.
+- Parse integer text with `String.intVal` for [`IntVal`](design-primitive.md#intval) and floating-point text with `String.floatVal` for [`FloatVal`](design-primitive.md#floatval).
+- Handle `NumberFormatException` when [numeric input](design-conversions.md#numericconversions-extension-properties) can be invalid.
 - Value instances model no source language's type system: language-specific semantics (type juggling, casting, overflow behavior, narrower integer types) belong in the consuming analysis module's adapter layer.
 
 ## Design-specific
@@ -15,7 +15,7 @@
 ### design-collection.md
 
 - [@kotlin] `class ListVal(...) : ICollectionVal, MutableList<IValue> by core` — delegation does not forward `equals`/`hashCode`/`toString`; keep the explicit overrides.
-- [@kotlin] `listVal += x` resolves to `MutableCollection.plusAssign` (in-place): the Collection Value instances declare no member `plus`/`minus`, and stdlib `Collection.plus` returns `List<IValue>`, unassignable to a `ListVal` variable, so the plus/plusAssign ambiguity rule never triggers.
+- [@kotlin] For `listVal += x`, `MutableCollection.plusAssign` applies because the result of `Collection.plus` cannot be assigned to a `ListVal` variable. See the [mutable collection contract](design-collection.md#mutable-collection-contract-listval-setval-mapval).
 - [@kotlin] Delegated `subList` returns the backing `ArrayList`'s live view (`MutableList<IValue>`), not a copy.
 
 ### design-primitive.md / design-collection.md (exact numeric compare)
