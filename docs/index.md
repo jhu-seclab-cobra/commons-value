@@ -16,6 +16,8 @@
 | [spec-decimal-prefix.md](spec-decimal-prefix.md) | Longest signed decimal prefix of a text |
 | [spec-checked-power.md](spec-checked-power.md) | Square and multiply of signed 64-bit words with an overflow continuation |
 | [design-float-truncation.md](design-float-truncation.md) | Checked truncation of a double to an IntVal |
+| [spec-combinations.md](spec-combinations.md) | Operand combination enumeration, one tuple at a time |
+| [spec-ordered-comparison.md](spec-ordered-comparison.md) | Ordered fold of element comparison outcomes |
 | [spec-identity-bytes.md](spec-identity-bytes.md) | Generalized UTF-8, value frames, length frame and record escape for digests of identities |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
