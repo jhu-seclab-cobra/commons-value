@@ -15,6 +15,7 @@
 | [spec-value-order.md](spec-value-order.md) | Structural order of absent values, integers, text and lists |
 | [spec-decimal-prefix.md](spec-decimal-prefix.md) | Longest signed decimal prefix of a text |
 | [spec-checked-power.md](spec-checked-power.md) | Square and multiply of signed 64-bit words with an overflow continuation |
+| [design-float-truncation.md](design-float-truncation.md) | Checked truncation of a double to an IntVal |
 | [spec-identity-bytes.md](spec-identity-bytes.md) | Generalized UTF-8, value frames, length frame and record escape for digests of identities |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
