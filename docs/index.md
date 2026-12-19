@@ -20,6 +20,7 @@
 | [spec-ordered-comparison.md](spec-ordered-comparison.md) | Ordered fold of element comparison outcomes |
 | [spec-byte-operations.md](spec-byte-operations.md) | ASCII folding, byte view, byte-wise inversion and pairwise byte mapping |
 | [spec-literal-runs.md](spec-literal-runs.md) | Canonical literal-run merging and anchored byte matching with gaps |
+| [spec-bounded-join.md](spec-bounded-join.md) | Least-upper-bound join over exact member sets bounded by K with type union and optional summary |
 | [spec-identity-bytes.md](spec-identity-bytes.md) | Generalized UTF-8, value frames, length frame and record escape for digests of identities |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
