@@ -24,6 +24,9 @@
 | [spec-identity-bytes.md](spec-identity-bytes.md) | Generalized UTF-8, value frames, length frame and record escape for digests of identities |
 | [design-counted-history.md](design-counted-history.md) | Immutable counted key entries and persistent history over StoredTreeLink |
 | [spec-counted-history.md](spec-counted-history.md) | O(1) counted prepend, map construction, oldest-first read and structural equality |
+| [design-split-runs.md](design-split-runs.md) | Design and cost of splitting item lists at separator matches |
+| [spec-split-runs.md](spec-split-runs.md) | Specification for splitting text runs while keeping opaque items whole |
+| [design-primitive-operations.md](design-primitive-operations.md) | Binary conversion, numeric zero check and Boolean operations on primitives |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
 | [llms.txt](llms.txt) | Agent-facing API index linking llms/ module docs |
