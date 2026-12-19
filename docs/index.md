@@ -12,6 +12,9 @@
 | [spec-copy.md](spec-copy.md) | Spec copy reference |
 | [spec-serialization.md](spec-serialization.md) | Spec serialization reference |
 | [spec-trees.md](spec-trees.md) | Weighted prepend, checked decoding and preorder traversal |
+| [spec-value-order.md](spec-value-order.md) | Structural order of absent values, integers, text and lists |
+| [spec-decimal-prefix.md](spec-decimal-prefix.md) | Longest signed decimal prefix of a text |
+| [spec-checked-power.md](spec-checked-power.md) | Square and multiply of signed 64-bit words with an overflow continuation |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
 | [llms.txt](llms.txt) | Agent-facing API index linking llms/ module docs |

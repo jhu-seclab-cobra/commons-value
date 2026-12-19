@@ -28,6 +28,12 @@ Public extension functions in edu.jhu.cobra.commons.value convert native inputs 
 
 **`String.floatVal: FloatVal`** -- Parses string as a 64-bit floating-point number, returns FloatVal. Throws `NumberFormatException` on invalid input.
 
+**`String.decimalPrefix(): String?`** -- The longest signed decimal prefix of the text as given, or null when it has none ([spec-decimal-prefix.md](spec-decimal-prefix.md)).
+
+**`checkedPower(base, exponent, finishExact, finishOverflow)`** -- Integer power of signed 64-bit words; the first overflow hands the pending product to `finishOverflow` ([spec-checked-power.md](spec-checked-power.md)).
+
+**`StoredValueOrder: Comparator<IValue?>`** -- Orders absent values, `IntVal`, `StrVal` and `ListVal` by kind, then content ([spec-value-order.md](spec-value-order.md)).
+
 ### NumericRangeChecks (extension properties)
 
 **`Number.isInLongRange / isInIntRange / isInShortRange / isInByteRange: Boolean`** -- Whether the number's exact numeric value lies within the target type's range. Fractional values are judged by numeric value, never rounded (2.5 is in Int range; Int.MAX_VALUE + 0.5 is not). Non-finite doubles and floats (NaN, infinities) are `false`. Exact-width integer inputs short-circuit to `true`.
