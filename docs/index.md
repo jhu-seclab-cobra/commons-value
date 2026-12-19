@@ -22,6 +22,8 @@
 | [spec-literal-runs.md](spec-literal-runs.md) | Canonical literal-run merging and anchored byte matching with gaps |
 | [spec-bounded-join.md](spec-bounded-join.md) | Least-upper-bound join over exact member sets bounded by K with type union and optional summary |
 | [spec-identity-bytes.md](spec-identity-bytes.md) | Generalized UTF-8, value frames, length frame and record escape for digests of identities |
+| [design-counted-history.md](design-counted-history.md) | Immutable counted key entries and persistent history over StoredTreeLink |
+| [spec-counted-history.md](spec-counted-history.md) | O(1) counted prepend, map construction, oldest-first read and structural equality |
 | [impl.md](impl.md) | Runtime dependency policy and developer instructions |
 | [glossary/index.md](glossary/index.md) | Glossary/index reference |
 | [llms.txt](llms.txt) | Agent-facing API index linking llms/ module docs |
