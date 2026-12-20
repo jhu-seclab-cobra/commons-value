@@ -183,7 +183,7 @@ public fun String.indexOfByteOutsideUtf8(startIndex: Int = 0): Int {
     while (index < length) {
         val char = this[index]
         if (char.isByteOutsideUtf8()) return index
-        index += if (char.isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()) 2 else 1
+        index += if (hasSurrogatePairAt(index)) 2 else 1
     }
     return -1
 }

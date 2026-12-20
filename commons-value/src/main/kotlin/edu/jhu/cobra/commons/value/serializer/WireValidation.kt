@@ -2,6 +2,7 @@ package edu.jhu.cobra.commons.value.serializer
 
 import edu.jhu.cobra.commons.value.IValue
 import edu.jhu.cobra.commons.value.StrVal
+import edu.jhu.cobra.commons.value.hasSurrogatePairAt
 import edu.jhu.cobra.commons.value.indexOfByteOutsideUtf8
 import edu.jhu.cobra.commons.value.isByteOutsideUtf8
 import java.nio.BufferUnderflowException
@@ -32,7 +33,7 @@ private fun String.requireSurrogatesPaired(from: Int): String {
     while (index < length) {
         val char = this[index]
         if (char.isHighSurrogate()) {
-            require(index + 1 < length && this[index + 1].isLowSurrogate()) {
+            require(hasSurrogatePairAt(index)) {
                 "Unpaired high surrogate at index $index"
             }
             index += 2
@@ -68,7 +69,7 @@ internal fun StrVal.stringTag(): Type {
     while (index < core.length) {
         val char = core[index]
         when {
-            char.isHighSurrogate() && index + 1 < core.length && core[index + 1].isLowSurrogate() -> {
+            core.hasSurrogatePairAt(index) -> {
                 index++
             }
 

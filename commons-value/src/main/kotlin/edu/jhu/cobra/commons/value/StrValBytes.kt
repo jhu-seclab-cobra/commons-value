@@ -107,7 +107,7 @@ private fun String.unitRunEnd(start: Int): Int {
 
 // 2 for a high surrogate followed by a low surrogate, 1 for any other unit.
 private fun String.pairOrUnitLength(index: Int): Int =
-    if (this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()) 2 else 1
+    if (hasSurrogatePairAt(index)) 2 else 1
 
 // Whether a well-formed UTF-8 sequence starts in the run of units [start, end); runs only on text
 // that holds units.
@@ -139,7 +139,7 @@ private inline fun String.forEachByte(emit: (Int) -> Unit) {
                 emit(char.code - BYTE_UNIT_BASE)
             }
 
-            char.isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate() -> {
+            hasSurrogatePairAt(index) -> {
                 emitUtf8(Character.toCodePoint(char, this[index + 1]), emit)
                 index++
             }
