@@ -74,7 +74,7 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 
 `Type` owns the wire-format tag vocabulary: every tag a serializer emits or decodes is declared here, and no serializer defines tags of its own. Boolean tags are split by implementation: the byte-array serializer emits BOOL with a payload byte; the byte-buffer and char-buffer serializers emit the payload-free BOOL_TRUE / BOOL_FALSE tags.
 
-**Serialization notes:** IntVal serializes as 8-byte Long (tag INT). FloatVal serializes as 8-byte Double (tag FLOAT).
+**Serialization notes:** Binary formats use eight payload bytes for each `IntVal` or `FloatVal`. See [text encoding](#dftcharbufferserializerimpl) for character buffers.
 
 ---
 
@@ -96,7 +96,7 @@ Internal validation helpers shared by the serializer implementations.
 
 **`checkSizePrefix(size: Int, remaining: Int, context: String): Int`** -- Returns the validated size; throws `IllegalArgumentException` when a decoded size or count prefix is negative or exceeds the remaining material.
 
-**`requireDecodedType<T : IValue>(value: IValue, context: String): T`** -- Returns the value narrowed to `T`; throws `IllegalArgumentException` when a decoded value has an unexpected type (map keys decoded as non-`StrVal`).
+**`requireDecodedType<T : IValue>(value: IValue, context: String): T`** — Returns `value` as `T` or throws `IllegalArgumentException` on a type mismatch. Both binary decoders require `IntVal` for each range bound.
 
 ### WireFormat (extension functions)
 

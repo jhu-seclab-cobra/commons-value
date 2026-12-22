@@ -34,13 +34,13 @@ Related design documents:
 
 | Method | Behavior | Input | Output | Errors |
 |--------|----------|-------|--------|--------|
-| `deepCopy()` | Returns a structurally independent copy; immutable values return themselves and mutable containers copy recursively | -- | `IValue` (covariant overrides return the concrete type) | `IllegalArgumentException` when collection nesting exceeds the supported depth, including cycles |
+| `deepCopy()` | Returns a structurally independent copy. Immutable leaves return themselves and mutable containers copy recursively | -- | `IValue` on the root interface, `IPrimitiveVal` for primitives and the concrete type for each Collection Value | `IllegalArgumentException` when collection nesting exceeds the supported depth, including cycles |
 
 ---
 
 ### IPrimitiveVal
 
-**Responsibility:** Sealed interface for atomic, non-decomposable value types. Carries the total order over primitives.
+**Responsibility:** Sealed interface for atomic values. Comparison orders the equivalence classes described in [the model](model.md#invariants).
 
 **State/Fields:** Inherits `core` from `IValue`.
 
@@ -48,7 +48,7 @@ Related design documents:
 
 | Method | Behavior | Input | Output | Errors |
 |--------|----------|-------|--------|--------|
-| `compareTo(other: IPrimitiveVal)` | Total order: kind rank `NullVal < BoolVal < numeric < StrVal < Unsure`; within numeric, `IntVal` and `FloatVal` compare by exact numeric value (no Double rounding above 2^53), NaN above all numbers, `-0.0` equivalent to `0.0`; `StrVal` lexicographic; `BoolVal` `false < true`; `Unsure` by declaration order. The order is inconsistent with `equals`: equal-valued members of different numeric kinds compare as equivalent yet remain distinct values, so sorted containers keyed by primitives collapse such equivalents | `other: IPrimitiveVal` | `Int` | -- |
+| `compareTo(other: IPrimitiveVal)` | Total preorder with kind rank `NullVal < BoolVal < numeric < StrVal < Unsure`. Within the numeric family, `IntVal` and `FloatVal` compare by exact numeric value without rounding integers above 2^53 to `Double`. NaN ranks above all numbers and `-0.0` compares as equivalent to `0.0`. Strings compare lexicographically, `false` precedes `true` and `Unsure` follows declaration order. For equal numbers of different kinds, `equals` returns `false` but a map sorted by `compareTo` treats them as one key | `other: IPrimitiveVal` | `Int` | -- |
 
 ---
 
@@ -60,7 +60,7 @@ Related design documents:
 - `core: String` -- The canonical text of the string's bytes ([model invariants](model.md#invariants)): each well-formed UTF-8 sequence is its character, each other byte `XX` in 80..FF is the unpaired unit U+DCXX, and each unpaired surrogate outside U+DC80..U+DCFF is the unit the constructor received. Equality, `hashCode` and `toString` (`StrVal{<core>}`) read `core`.
 
 **Constructors:**
-- `StrVal(core: String)` -- Primary constructor; total, never throws. It stores `core` unchanged when `core` holds no unit in D800..DFFF. Otherwise it keeps each valid surrogate pair and each unpaired surrogate outside U+DC80..U+DCFF, and re-decodes each run of unpaired units U+DC80..U+DCFF from its bytes, so units that form a well-formed UTF-8 sequence become that character. Example: `StrVal("\uDCC3\uDCA9").core` is `"é"`, and `StrVal("\uD83D").core` is `"\uD83D"`. A text cut at a UTF-16 index that splits a pair gives such an unpaired surrogate; joining the two halves again gives the pair.
+- `StrVal(core: String)` — Public constructor that canonicalizes the supplied text. It preserves surrogate pairs and [kept surrogates](glossary/glossary-values.md#kept-surrogate) and decodes each run of [byte units](glossary/glossary-values.md#byte-unit) from its bytes. For example, `StrVal("\uDCC3\uDCA9").core` is `"é"` and `StrVal("\uD83D").core` is `"\uD83D"`. Splitting a pair at a UTF-16 index leaves unpaired surrogates. Joining the two halves restores the pair.
 - `StrVal()` -- Default constructor creating empty string.
 
 **Methods:**
@@ -71,7 +71,7 @@ Related design documents:
 | `substringAfter(delimiter: String)` | Returns substring after first delimiter occurrence | `delimiter: String` | `String` | -- |
 | `substringBefore(delimiter: String)` | Returns substring before first delimiter occurrence | `delimiter: String` | `String` | -- |
 | `equals(string: String, ignoreCase: Boolean)` | Case-optional string equality | `string: String`, `ignoreCase: Boolean` | `Boolean` | -- |
-| `equals(value: IPrimitiveVal, ignoreCase: Boolean)` | Case-optional equality with another primitive's textual rendering; `NullVal` is never equal | `value: IPrimitiveVal`, `ignoreCase: Boolean` | `Boolean` | -- |
+| `equals(value: IPrimitiveVal, ignoreCase: Boolean)` | Compare with `value.core.toString()` using the requested case policy. Return false for `NullVal`. | `value: IPrimitiveVal`, `ignoreCase: Boolean` | `Boolean` | -- |
 | `uppercase()` | Converts to uppercase | -- | `StrVal` | -- |
 | `lowercase()` | Converts to lowercase | -- | `StrVal` | -- |
 | `trim()` | Removes leading/trailing whitespace | -- | `StrVal` | -- |
@@ -165,7 +165,7 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 **Responsibility:** Singleton representing a null Primitive Value.
 
 **State/Fields:**
-- `core: null` -- Always null.
+- `core: Nothing?` always returns `null`.
 
 ---
 
@@ -187,4 +187,12 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 | `new<T>()` (companion, reified) | Creates Unsure from generic type | -- | `Unsure` | -- |
 | `contains(string: String)` (companion) | Checks if string is a valid Unsure identifier | `string: String` | `Boolean` | -- |
 
-Domain constraints on value construction and serialization: [model.md](model.md).
+## Caller Examples
+
+```kotlin
+val text = StrVal("abc")
+val last = text[-1]
+check(last == 'c')
+```
+
+See the [model](model.md) for constraints on construction and serialization.

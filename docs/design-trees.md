@@ -17,7 +17,7 @@ The public types in `edu.jhu.cobra.commons.value` of commons-value implement the
 |-----------|------------------|
 | `StoredTreeLink<E>?.prepend(entry: E)` | Returns a nonempty typed root sharing the old sequence and retaining the supplied entry by reference. |
 | `StoredTreeLink<E>?.newestFirst()` | Returns a fresh mutable list of entry references in preorder. Callers may reverse the result independently. |
-| `StoredTrees.encode(stored: ListVal?, entry: E, encodeEntry: (E) -> IValue)` | Prepends one encoded entry to a valid list or null for absence. Checks only the two leading links' shapes and individual weights. Shares older lists. |
+| `StoredTrees.encode(stored: ListVal?, entry: E, encodeEntry: (E) -> IValue)` | Prepends one encoded entry, treating `null` as an empty sequence. Checks only the first two link shapes and weights when present. Returns a nonempty list sharing older trees. |
 | `StoredTrees.decode(trees: ListVal, capture: (IValue) -> E)` | Checks the full list and returns a typed root or null for an empty list. Capture checks each entry and supplies its retained content. |
 | `asList(value: IValue, what: String, size: Int? = null)` | Returns a view of the list named by `what`, checking its exact length when supplied. |
 | `text(value: IValue, what: String)` | Reads the named `StrVal` as a string. |

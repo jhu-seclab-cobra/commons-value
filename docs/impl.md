@@ -25,5 +25,5 @@
 
 ### design-serializer.md
 
-- [@jdk] `Char.isHighSurrogate()` / `Char.isLowSurrogate()` — linear scan detects unpaired surrogates; `String.encodeToByteArray()` silently replaces them with `?` (0x3F), so a string value encodes through `StrVal.toByteArray()`, and a string value holding an unpaired surrogate outside U+DC80..U+DCFF and a map key holding any unpaired surrogate are rejected first.
+- [@kotlin] `Char.isHighSurrogate()` and `Char.isLowSurrogate()` classify UTF-16 units. See [string encoding](design-primitive.md#strval).
 - [@jdk] `ByteBuffer.get` throws `BufferUnderflowException` (extends `RuntimeException`, not `IllegalArgumentException`) — wrap at the `deserialize` boundary into `ValFormatException`.

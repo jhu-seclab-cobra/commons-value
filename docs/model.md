@@ -15,7 +15,7 @@
 
 | Relation | Direction | Cardinality | Meaning |
 |----------|-----------|-------------|---------|
-| contains | Collection → Value | one-to-many | Collection holds values (recursive nesting allowed) |
+| contains | Collection Value → Value | Zero or more for lists, sets and maps, two for ranges | Lists, sets and maps can nest. A range has two integer bounds. |
 | converts-to | Platform type → Value | many-to-one | One-way mapping from platform-native types to Value instances |
 | serializes-as | Value → material | One output per supported input | For a fixed serializer and iteration order, each serializable Value produces one encoding. |
 | decodes-to | material → Value | Many-to-one | Each input accepted by a serializer yields one Value. Different [length spellings](design-serializer.md#dftcharbufferserializerimpl) can yield the same string. |
@@ -33,7 +33,7 @@
 - Every Type Tag identifies exactly one value kind; a kind may own several tags (boolean encodings differ by material format; a string holding a byte outside UTF-8 has its own tag).
 - Serialization round-trip preserves exact value kind: serialize then deserialize yields a value equal to the original.
 - Two integer values with equal content are equal. Two floating-point values with equal content are equal.
-- Primitive Value instances form a total order. Kinds rank null < boolean < numeric < string < uncertain; the two numeric kinds order as one family by exact numeric value, with NaN above every number. Order-equivalence does not imply equality: equal-valued members of different numeric kinds compare as equivalent yet remain distinct values.
+- Comparison defines a total preorder on Primitive Value instances and a total order on their comparison-equivalence classes. Kinds rank null < boolean < numeric < string < uncertain. The two numeric kinds order as one family by exact numeric value, with NaN above every number. Equal-valued members of different numeric kinds compare as equivalent yet remain distinct values.
 - Supported Value graphs are acyclic and may share descendants; copying and serialization visit each occurrence and do not preserve sharing identity.
 - The maximum supported depth of any Value occurrence is 1000, counting the root as zero. Serialization, deserialization and [structural copying](spec-copy.md#steps) must reject deeper inputs. See the [copy implementation gap](design-collection.md#open-gaps).
 - The [canonical text of a byte sequence](design-conversions.md#primitiveconversions-extension-functions) contains one character per well-formed UTF-8 sequence and one unpaired unit U+DCXX per remaining byte XX in 80..FF. Converting this text back to bytes preserves the sequence.

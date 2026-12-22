@@ -36,7 +36,7 @@ Public extension functions in edu.jhu.cobra.commons.value convert native inputs 
 
 ### NumericRangeChecks (extension properties)
 
-**`Number.isInLongRange / isInIntRange / isInShortRange / isInByteRange: Boolean`** -- Whether the number's exact numeric value lies within the target type's range. Fractional values are judged by numeric value, never rounded (2.5 is in Int range; Int.MAX_VALUE + 0.5 is not). Non-finite doubles and floats (NaN, infinities) are `false`. Exact-width integer inputs short-circuit to `true`.
+**`Number.isInLongRange / isInIntRange / isInShortRange / isInByteRange: Boolean`** — Integer types that fit entirely in the target range pass directly. Nonfinite floating inputs return `false`. For all other inputs, compare `BigDecimal(toString())` with the inclusive bounds. Invalid decimal text raises `NumberFormatException`.
 
 ### PatternConversions (extension functions)
 

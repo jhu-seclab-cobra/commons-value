@@ -16,9 +16,9 @@
 
 **Invariants** — The order is total and transitive on the accepted kinds: kind rank decides across kinds, and each kind order is total. For the accepted kinds two values compare as zero exactly when they are equal, because list equality is element-wise and sizes equal after a common prefix of equal elements. Lists order as the lexicographic order of their elements, and a proper prefix is below its extensions.
 
-**Termination** — Step 5 recurses into an element only when both operands at that index are lists, and the recursion depth is bounded by the nesting depth of the shared prefix. A cyclic list is outside the accepted input, as `deepCopy` already rejects it.
+**Termination** — Each visited index invokes comparison even for scalar elements. Only a pair of distinct lists starts another list traversal. On finite acyclic inputs each descent reduces the remaining nesting depth.
 
-**Complexity** — For two lists of n and m elements without nesting the comparison makes at most min(n, m) element comparisons, each O(1) for an integer and O(k) for a text of k units. A nested list adds the cost of its own comparison once. Auxiliary space is the call depth.
+**Complexity** — For two lists of n and m elements without nesting the comparison makes at most min(n, m) element comparisons, each O(1) for an integer and O(k) for a text of k units. Count each visited occurrence of a nested list, including repeated references. Auxiliary space is the call depth.
 
 ## Errors
 

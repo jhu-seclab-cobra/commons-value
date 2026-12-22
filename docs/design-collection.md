@@ -26,7 +26,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 - No copy-returning `plus`/`minus` members: `+=` resolves to the stdlib `plusAssign` (in-place); copies are taken via the copying constructors or `deepCopy()`.
 - A caller that retains fixed content must take private ownership of mutable descendants. A read-only interface cannot prevent mutation through other references. At such a boundary, return an independent copy on each public read of mutable content or capture an immutable record in the graph schema adapter.
 - Mutable-element caveat (JDK set semantics): mutating a collection while it is an element of a `SetVal` corrupts membership. Documented, not enforced.
-- Value graphs must stay acyclic. Construction does not prevent cycles; `deepCopy` and serialization reject them at the `MAX_NESTING_DEPTH` bound.
+- Value graphs must stay acyclic. Construction permits cycles. See [copy depth checks](#open-gaps) and [buffer serialization limits](design-serializer.md#open-gaps).
 
 ---
 
@@ -82,7 +82,7 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 **Responsibility:** Mutable string-keyed map value; `MutableMap<String, IValue>` by delegation to `core`.
 
 **State/Fields:**
-- `core: LinkedHashMap<String, IValue>` — The internal map storage (String keys only; preserves insertion order, so iteration and serialized output are deterministic).
+- `core: LinkedHashMap<String, IValue>` — A supplied `LinkedHashMap` retains its iteration policy. Constructors that allocate the backing map use insertion order.
 
 **Constructors:**
 - `MapVal(core: LinkedHashMap<String, IValue>)` — Primary constructor.
@@ -121,18 +121,26 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 
 | Method | Behavior | Input | Output | Errors |
 |--------|----------|-------|--------|--------|
-| `contains(num: Number)` | Checks if number is within range; compares the exact numeric value for every `Number` kind (no `Double` rounding for `BigInteger`/`BigDecimal`/`AtomicLong`) | `num: Number` | `Boolean` | `NumberFormatException` for a custom Number with a nonnumeric rendering |
+| `contains(num: Number)` | Compare integer primitives directly. Reject nonfinite floating inputs and compare finite ones by decimal value after conversion to `Double`. Parse other numbers from their decimal text. | `num: Number` | `Boolean` | `NumberFormatException` for a custom Number with a nonnumeric rendering |
 | `contains(num: Long)` | Checks if long is within range | `num: Long` | `Boolean` | -- |
 | `contains(num: IntVal)` | Checks if IntVal is within range | `num: IntVal` | `Boolean` | -- |
 | `contains(range: RangeVal)` | Checks if sub-range is fully contained | `range: RangeVal` | `Boolean` | -- |
 | `infix before(range: RangeVal)` | Checks if this range ends strictly before other starts (`last < range.first`; a shared boundary point is not before) | `range: RangeVal` | `Boolean` | -- |
 | `infix after(range: RangeVal)` | Checks if this range starts strictly after other ends (`first > range.last`; a shared boundary point is not after) | `range: RangeVal` | `Boolean` | -- |
-| `plus(range: RangeVal)` | Returns the smallest inclusive interval containing both operands, including a gap between disjoint intervals | `range: RangeVal` | `RangeVal` | -- |
+| `plus(range: RangeVal)` | Use the lesser start and greater end. For ordered bounds this covers both intervals and any gap between them. | `range: RangeVal` | `RangeVal` | -- |
 | `map(transform)` | Transforms start and end values | `transform: (IntVal) -> R` | `List<R>` | -- |
 
 **Properties:**
 - `first: Long` -- Start of range (delegates to `start.core`).
 - `last: Long` -- End of range inclusive (delegates to `endInclusive.core`).
+
+## Caller Examples
+
+```kotlin
+val original = ListVal(IntVal(1L))
+val copy = original.deepCopy()
+check(copy !== original && copy.single() == IntVal(1L))
+```
 
 ## Exception / Error Types
 

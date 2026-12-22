@@ -1,6 +1,6 @@
 # Bounded join
 
-`BoundedJoin`, `BoundedJoinElement` and `BoundedJoinPolicy` in package `edu.jhu.cobra.commons.value` compute the least-upper-bound join over exact member sets bounded by `k`. The types are outside the closed `IValue` hierarchy, name no source language and read no field of a consumer. The consumer supplies the member type `M`, the type-set element type `T`, the non-null summary type `S` and the policy functions for retention, generalization, type-set normalization and summary combination.
+`BoundedJoin`, `BoundedJoinElement` and `BoundedJoinPolicy` in package `edu.jhu.cobra.commons.value` combine exact member sets bounded by `k`. The types are outside the closed `IValue` hierarchy, name no source language and read no field of a consumer. The consumer supplies the member type `M`, the type-set element type `T`, the non-null summary type `S` and the policy functions for retention, generalization, type-set normalization and summary combination.
 
 ## Elements and Policy
 
@@ -13,7 +13,7 @@
 
 ## Join
 
-**Problem** — Given a finite iterable `values` of `BoundedJoinElement<M, T, S>` and a boolean `forcePastK`, return the least upper bound of `values` under the bound `k` and `policy`.
+**Problem** — Combine a finite sequence of inputs under `policy` and bound `k`. Setting `forcePastK` bypasses the exact result even for empty input. Interpreting the result as a least upper bound requires an order and a compatible policy.
 
 **Steps**
 
@@ -41,14 +41,14 @@
 
 ## Complexity
 
-One pass over `values` and, when past `k`, one pass over the distinct exact members collected in `members`, with O(n + m) auxiliary space for `n` distinct exact members and `m` retained members and type elements.
+Both passes terminate because the inputs and their sets are finite. The second pass visits only distinct exact members and runs only for a `PastK` result. With expected constant-time set insertion, time is O(v + e + p) for v inputs, e contributed elements including repeats and p units of policy work. For n distinct exact members, r retained members and t distinct types, auxiliary space is O(1 + n + r + t) plus storage for summaries and policy work.
 
 ## Cases
 
 | Input | Result |
 |-------|--------|
 | Empty iterable, `forcePastK = false` | `Members(emptySet())` |
-| Up to `k` distinct exact members, no `PastK` or `Unknown` | `Members(union)` |
+| Only `Members` inputs with at most `k` distinct members and `forcePastK = false` | `Members(union)` |
 | More than `k` distinct exact members, all kept | `PastK(generalized, normalizedTypes, summary = null)` |
 | More than `k` distinct exact members with non-kept members | `PastK(generalizedKept, normalizedTypes, mergedSummary)` |
 | Any `PastK` input | `PastK` preserving prior `kept`, `types` and merged `summary` |

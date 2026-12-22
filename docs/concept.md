@@ -92,5 +92,5 @@ Consumers can prepend a captured entry or encode it into a list for interchange.
 ## 4. Scenarios
 
 - **Typical:** An analysis module receives parsed source data, uses the language adapter to convert it into Value instances, assembles a map value representing a data flow node, serializes it for graph property storage, and deserializes it when a downstream module queries the node.
-- **Boundary:** Null values represent missing or undefined analysis data. Integer and floating-point values are fixed-width; floating-point to integer conversion truncates the fractional part. Empty collections maintain correct types through serialization round-trips.
+- **Boundary:** The library defines `NullVal` as the null scalar. An adapter may use it for missing data. Integers and floating-point numbers have fixed widths. [Checked truncation](design-float-truncation.md#function) rounds toward zero within range and returns `null` otherwise. Empty collections retain their kinds through serialization round trips.
 - **Interaction:** A pattern matching module uses Uncertain Value instances as typed placeholders in analysis templates, converting them to regex patterns for matching against graph properties. Different language adapters map their respective integer types to the same numeric Value, enabling shared analysis logic across languages.

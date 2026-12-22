@@ -1,6 +1,6 @@
 # commons-value — Split text runs
 
-`splitTextRuns` in `SplitRuns.kt` (`edu.jhu.cobra.commons.value`) splits a sequence of items into parts by splitting each text item at matches of a regular expression while keeping opaque items whole in the current part. It names no source language or consumer segment type. See [design-split-runs.md](design-split-runs.md); its signature belongs in [design-conversions.md](design-conversions.md).
+Split each text item at regular expression matches and keep opaque items whole in the current part. See [the function signature](design-split-runs.md#function).
 
 ## Scan and split
 
@@ -27,7 +27,7 @@
 
 **Termination** — One forward pass over `items`, one finite pass over each text item's split pieces, and one pass over `parts`.
 
-**Complexity** — Linear in the number of input items, the total split work across text items, and the total produced pieces. Inline expansion places caller lambdas directly at the call site without extra calls or captures.
+**Complexity** — For n items, p pieces and b units of produced text, allow O(n + p) time plus split and callback costs and O(n + p + b) storage plus callback results and regex workspace.
 
 ## Cases
 

@@ -1,6 +1,6 @@
 # commons-value — Byte and ASCII operations
 
-`ByteOperations.kt` in `edu.jhu.cobra.commons.value` provides ASCII letter folding, a one-character-per-byte view of canonical text, byte-wise inversion and pairwise byte mapping on [StrVal](glossary/glossary-values.md). None of these operations carries a source-language rule: the caller chooses which operator truncates to the shorter byte sequence and which keeps the longer tail. Their signatures belong in [design-conversions.md](design-conversions.md).
+These operations fold ASCII letters, expose one character per byte, invert bytes or combine two byte sequences. The caller selects whether to keep the longer tail. See [string representation](model.md#invariants). Each scan ends at the input length or the selected output length.
 
 ## ASCII folding (`String.asciiFold`)
 

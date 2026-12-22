@@ -43,7 +43,7 @@
 1. Read `trees.newestFirst()` and view it in reverse order (oldest first).
 2. Insert each entry's `key to count` into a fresh `LinkedHashMap` via `associateTo`.
 
-**Invariants** — Distinct keys keep their exact oldest-first insertion order, so `CountedHistory.from(h.counted()) == h` for every history whose keys are distinct. When a key appears more than once, `LinkedHashMap` keeps the position of its first (oldest) occurrence and overwrites its mapped value with the later (newer) entry's count.
+**Invariants** — Distinct keys keep their exact oldest-first insertion order, so `CountedHistory.from(h.counted()) == h` when keys are distinct and stable and `h.size` equals the entry count. When a key appears more than once, `LinkedHashMap` keeps the position of its first (oldest) occurrence and overwrites its mapped value with the later (newer) entry's count.
 
 **Termination** — Traverses the finite list returned by `newestFirst()` once.
 
@@ -61,6 +61,6 @@
 
 **Invariants** — Two histories built by different prepend sequences with the same newest-first entry list and equal `size` are equal and share the same hash code. A history is unequal to any instance of another class. Neither operation invokes any caller callback beyond key equality and hashing.
 
-**Termination** — Each operation traverses the finite persistent list of trees at most once per operand.
+**Termination** — Each operation traverses the [Persistent list of trees](glossary/glossary-values.md#persistent-list-of-trees) at most once per operand.
 
 **Complexity** — Same-reference `equals` is O(1). Otherwise `equals` and `hashCode` take O(n) time and O(n) space for `n` entries.

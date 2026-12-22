@@ -20,7 +20,7 @@
 
 **Invariants**
 
-- `compare` runs at most once per key, in iteration order, and never runs on keys after a stopping key.
+- Call `compare` once per visited occurrence in iteration order, including repeated keys. Stop after the first nonreturning result or known nonzero order.
 - `mayRaise` is `true` in the returned outcome exactly when at least one compared element had `mayRaise == true`.
 - An element with `order == null` and `canReturn == true` does not stop iteration, because a later element may set `mayRaise == true` or stop iteration early; if a later element stops iteration, the earlier unknown keeps `order == null` and `canReturn == true`.
 - An empty key sequence returns `result(0, true, false)` without calling `compare`.

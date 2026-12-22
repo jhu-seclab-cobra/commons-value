@@ -4,7 +4,7 @@
 
 ## Merge literal runs (`mergeLiteralRuns`)
 
-**Problem** — Given a list of elements `parts`, a projection `literalText: (T) -> String?` identifying literal elements and a constructor `makeLiteral: (String) -> T`, produce a canonical list where adjacent literals are merged into the canonical text of their joined bytes, empty literal runs beside another element are dropped, and an empty result becomes a single empty literal.
+**Problem** — Use `literalText` to identify literals in `parts`. Concatenate each run of adjacent literals in UTF-16 order and canonicalize the combined text before calling `makeLiteral`. Preserve nonliteral parts, discard empty runs and return one empty literal if no part remains.
 
 **Steps**
 
@@ -39,11 +39,11 @@
    4. Advance `cursor = match + text.length`.
 7. Return `true`.
 
-**Invariants** — Leading and trailing literals anchor the ends without overlapping (`lead.length + trail.length <= bytes.length`). Taking the earliest match for each interior literal leaves the widest remaining suffix for all subsequent interior literals, so greedy matching is exact. Matching on `byteString()` compares individual bytes, so a literal holding one byte of a multi-byte UTF-8 character matches a target containing that character.
+**Invariants** — Leading and trailing literals anchor the ends without overlapping (`lead.length + trail.length <= bytes.length`). Taking the earliest match for each interior literal leaves the widest remaining suffix for all subsequent interior literals, so greedy matching is exact. A partial UTF-8 sequence can match when the other parts and gaps account for all remaining bytes at the required positions.
 
 **Termination** — One validation pass over `parts` and one monotonic forward pass over interior parts and target bytes.
 
-**Complexity** — Linear in the number of parts; `cursor` never decreases across the target byte string.
+**Complexity** — For p constant-time indexed parts and b total target and literal bytes, allow O(p + b) traversal and conversion time plus substring search and projection costs. Temporary byte views occupy O(b) space.
 
 ## Cases
 

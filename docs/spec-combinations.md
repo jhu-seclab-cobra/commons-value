@@ -24,7 +24,7 @@
 
 **Termination** — Each iteration increments the mixed-radix counter `indices` by 1 until carry propagates past position 0, so the loop executes `|G_0| * ... * |G_{k-1}|` times (or 0 times when any group is empty, or 1 time when `k = 0`).
 
-**Complexity** — For `N = |G_0| * ... * |G_{k-1}|` combinations of length `k`, time is `O(N * k)` and auxiliary space outside the caller is `O(k)` for the counter array and the current tuple.
+**Complexity** — For `k` groups with `N` combinations, constant-time indexing gives O(k + N(k + 1)) time excluding the action. Include index access costs for other lists. The counter and current tuple use O(k + 1) auxiliary space.
 
 ## Cases
 

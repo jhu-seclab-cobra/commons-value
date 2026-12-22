@@ -2,7 +2,7 @@
 
 `IdentityBytes.kt` in package `edu.jhu.cobra.commons.value` holds the byte encoding that a digest of identities reads: the text of a string, a primitive value, the length frame of one part and the escape of a record. It names no source language and reads no field of a consumer. A consumer computes the digest itself; the operations give it the bytes to feed.
 
-A **kept surrogate** is an unpaired surrogate outside U+DC80..U+DCFF, the unit a [StrVal](glossary/glossary-values.md) keeps unchanged and a serializer rejects ([design-serializer.md](design-serializer.md)). The units U+DC80..U+DCFF are **byte units**: `Char.isByteOutsideUtf8()` in `StrValBytes.kt` is the one test for them, and every operation here calls it.
+See [kept surrogate](glossary/glossary-values.md#kept-surrogate) and [byte unit](glossary/glossary-values.md#byte-unit). Detection and escaping use `Char.isByteOutsideUtf8()` to distinguish the two. Generalized UTF-8 encodes every unpaired surrogate in three bytes.
 
 ## Operations
 
@@ -45,7 +45,7 @@ A **kept surrogate** is an unpaired surrogate outside U+DC80..U+DCFF, the unit a
 
 ## Length frame
 
-`MessageDigest.updateFramed(part)` calls `update` with the 4 bytes of `part.size`, big endian, then with `part`. Parts fed this way give an encoding no other list of parts shares: the lengths fix where each part ends, so `("ab", "c")` and `("a", "bc")` differ. The empty list of parts feeds nothing and a list of one empty part feeds four zero bytes, so those differ too. A part is limited to the size of a byte array.
+`MessageDigest.updateFramed(part)` calls `update` with the 4 bytes of `part.size`, big endian, then with `part`. Parts fed this way give an encoding no other list of parts shares: the lengths fix where each part ends, so `("ab", "c")` and `("a", "bc")` differ. The empty list of parts feeds nothing and a list of one empty part feeds four zero bytes, so those differ too. A part is limited to the size of a byte array. For a part of n bytes the two calls supply n + 4 bytes and use O(1) auxiliary space.
 
 ## Escape of records
 
@@ -59,9 +59,9 @@ A **kept surrogate** is an unpaired surrogate outside U+DC80..U+DCFF, the unit a
 
 `IValue.escapeKeptSurrogates()` applies Step 1 to Step 3 to each `StrVal` and each map key, and copies lists, sets and maps; a value of another kind is returned as it is. `IValue.holdsKeptSurrogate()` visits the same strings and keys.
 
-**Invariants** — After U+E000 comes either U+E000 or four digits, so the escape is read back and is injective. The result holds no kept surrogate, so the serializer accepts it. A map key holding a unit U+DC80..U+DCFF stays in the result, and the serializer still rejects it.
+**Invariants** — U+E000 precedes either another U+E000 or four hexadecimal digits, so each escape has a unique decoding. Escaping removes kept surrogates. An unpaired byte unit remains valid in a string value and invalid in a map key.
 
-**Complexity** — Each unit of each string and key is read once; the copy of a container allocates once per element, so the work is linear in the size of the value. The recursion depth is the nesting depth of the value.
+**Complexity** — Count expanded occurrences and text units, including repeated references. Traversal takes linear time in that size plus collection hashing and equality costs. Space includes the result and a stack proportional to nesting depth.
 
 ## Cases
 

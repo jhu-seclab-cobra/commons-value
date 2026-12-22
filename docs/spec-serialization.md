@@ -13,7 +13,7 @@ Material errors raise ValFormatException; unsupported nesting, a map key holding
 3. Validate map keys as well-formed UTF-16, and reject a string value holding an unpaired surrogate outside U+DC80..U+DCFF. A string value holding an unpaired unit U+DC80..U+DCFF encodes its bytes under the string-bytes tag; any other string value encodes under the string tag, as its bytes, which are UTF-8, in byte formats.
 4. Encode container children at depth plus one in iteration order and place their counts or length-prefixed windows in the material-specific container layout.
 5. For decoding, read the Type Tag and reject unknown tags or truncated payloads.
-6. Validate every count, size and nested expected Value form before constructing that container or member; string and key decoding rejects invalid UTF-8; string-bytes decoding rejects a payload whose bytes are all well-formed UTF-8.
+6. Validate each size or count before using it. Check each child against its expected Value form as it is decoded. Binary keys and ordinary binary string payloads require valid UTF-8. A byte string must contain at least one byte outside a well-formed UTF-8 sequence.
 7. Decode each child within its window or count boundary, advancing depth and verifying required delimiters.
 8. Require the complete top-level material and every length-prefixed child window to be consumed exactly.
 9. Map decoding failures to ValFormatException with their cause.
@@ -27,7 +27,7 @@ Material errors raise ValFormatException; unsupported nesting, a map key holding
 
 ## Termination
 
-Encoding traverses finitely many expanded occurrences or fails at the depth guard.
+Encoding visits finitely many expanded occurrences on supported inputs and must reject excessive depth. See [buffer stack limits](design-serializer.md#open-gaps).
 Decoding consumes bounded material and counts, or rejects malformed input; recursive decoding increases depth.
 
 ## Complexity

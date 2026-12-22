@@ -1,8 +1,16 @@
 # commons-value Design -- Primitive Operations
 
-Part of [commons-value design](design-primitive.md). Specifies binary primitive conversion, numeric zero check and Boolean operations on [Primitive Value](glossary/glossary-values.md#primitive-value) instances in `edu.jhu.cobra.commons.value`. None of these operations carries a source-language rule: the caller supplies any conversion policy and interprets the outcome. Their signatures belong in [design-conversions.md](design-conversions.md) and [design-primitive.md](design-primitive.md).
+This page specifies binary conversion, numeric zero testing and Boolean operations on [Primitive Value](glossary/glossary-values.md#primitive-value) instances. The caller supplies the conversion policy and interprets the result.
 
 ---
+
+## Caller Examples
+
+```kotlin
+val input = IntVal(1L)
+val result = computeConverted(input, input, { it as? IntVal }) { a, b -> IntVal(a.core + b.core) }
+check(result == IntVal(2L))
+```
 
 ## Binary Conversion (`computeConverted`)
 

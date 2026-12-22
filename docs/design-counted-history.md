@@ -2,11 +2,13 @@
 
 ## Design Overview
 
-The public classes `CountedEntry` and `CountedHistory` in `edu.jhu.cobra.commons.value` store an immutable counted history of keys over the [Persistent list of trees](design-trees.md) (`StoredTreeLink`). They live outside the sealed `IValue` hierarchy and name no source language, graph type or analysis stage. [Prepend, map construction, oldest-first read and equality](spec-counted-history.md) specify their behavior and complexity.
+A counted history records key and count pairs in a [Persistent list of trees](glossary/glossary-values.md#persistent-list-of-trees). Repeated keys retain separate entries.
+
+`CountedEntry` and `CountedHistory` are outside the sealed `IValue` hierarchy. See [operations and complexity](spec-counted-history.md).
 
 ## Class / Type Specifications
 
-- `CountedEntry<out K>(key: K, count: Int)` (`CountedEntry.kt`) is an immutable value pair holding one key and one integer count with structural equality and hash code.
+- `CountedEntry<out K>(key: K, count: Int)` stores a key reference and a count. The caller keeps the key stable while any version uses it. Equality and hashing use both fields.
 - `CountedHistory<K>(trees: StoredTreeLink<CountedEntry<K>>?, size: Int)` (`CountedHistory.kt`) is an immutable history over a nullable persistent list of trees root `trees` and an entry count `size`. A null `trees` root with `size` 0 denotes the empty history. Both properties and the primary constructor are public so callers can inspect sharing by identity or wrap `StoredTreeLink` observers.
 
 ## Function Specifications

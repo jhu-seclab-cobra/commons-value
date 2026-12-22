@@ -4,27 +4,27 @@
 
 ## Square and multiply
 
-**Problem** — Given a base word `b` and an exponent `e`, produce `finishExact(b^e)` when every product of the computation fits a signed 64-bit word; otherwise produce `finishOverflow(scale, factor, remaining)` for the first product that does not fit, where `scale`, `factor` and `remaining` satisfy `b^e = scale * factor^remaining` and `scale` and `factor` are the doubles of the pending words.
+**Problem** — For a signed 64-bit base `b` and nonnegative exponent `e`, return `finishExact(b^e)` if every product fits a signed 64-bit word. At the first overflow, the pending exact values satisfy `b^e = scale * factor^remaining`. Return `finishOverflow(scale, factor, remaining)` with floating-point approximations of the scale and factor and the remaining integer exponent.
 
 **Steps**
 
 1. Let `result` be 1, `factor` be `b` and `remaining` be `e`.
-2. While `remaining` is at least 1:
-   1. If `remaining` is odd, decrease it by 1. If `result * factor` overflows, produce `finishOverflow(result * factor, factor, remaining)` with the product and the factor taken as doubles. Otherwise set `result` to the product.
-   2. If `remaining` is even, halve it. If `factor * factor` overflows, produce `finishOverflow(result, factor * factor, remaining)` with both taken as doubles. Otherwise set `factor` to the product.
-3. Produce `finishExact(result)`.
+2. While `remaining` is positive, choose exactly one of the following steps using its parity at the start of the iteration.
+   1. If `remaining` is odd, decrease it by 1. If `result * factor` overflows, return `finishOverflow(result * factor, factor, remaining)` using double arithmetic for the product and a double for the factor. Otherwise set `result` to the product.
+   2. Otherwise, halve `remaining`. If squaring `factor` overflows, return `finishOverflow(result, factor * factor, remaining)` using a double for the accumulator and double arithmetic for the square. Otherwise set `factor` to the square.
+3. Return `finishExact(result)`.
 
 **Overflow test** — A product of two words overflows exactly when its high word, the upper 64 bits of the 128-bit product, differs from the sign extension of its low word, the arithmetic right shift of the low word by 63. The test is `Math.multiplyHigh(a, b) != ((a * b) shr 63)`. A product equal to the minimum word does not overflow.
 
 **Invariants**
 
 - Before each loop test, `b^e = result * factor^remaining` in exact arithmetic, and `result` and `factor` are words.
-- A completion function runs at most once, after which the call returns; the loop makes no call.
+- Exactly one completion runs. The call returns its result immediately, either at the first overflow inside the loop or after normal loop exit.
 - An exponent below 1 never enters the loop and gives `finishExact(1)`.
 
-**Termination** — Each iteration either decreases `remaining` by 1 and leaves it even, or halves it, so `remaining` is below its start after each step and the loop ends after at most `2 * log2(e) + 1` iterations.
+**Termination** — For positive e, at most ⌊log₂ e⌋ halvings and ⌊log₂ e⌋ + 1 decrements occur. For e ≤ 0 the loop is skipped.
 
-**Complexity** — O(log e) time and O(1) space, with one overflow test per iteration. The inline declaration places the two lambdas in the caller, so the loop has no call and no allocation.
+**Complexity** — Excluding the continuation, the loop uses O(1 + log₂(max(1, e))) time and O(1) space. Each iteration tests one product.
 
 ## Cases
 

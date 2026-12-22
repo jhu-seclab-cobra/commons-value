@@ -22,7 +22,7 @@
 - An exponent is part of the prefix only with at least one exponent digit.
 - A point without fraction digits is part of the prefix when integer digits precede it (`"1."` gives `"1."`); a point with no digit on either side gives nothing (`"."`).
 
-**Termination** — Each digit count advances `i` by at least one per character it reads and stops at the end of the text.
+**Termination** — Each digit scan advances its local index over ASCII digits and stops at the first other character or the end of the text.
 
 **Complexity** — O(n) time for a text of n characters, one pass with direct character tests and no callback; O(n) space for the produced substring.
 
