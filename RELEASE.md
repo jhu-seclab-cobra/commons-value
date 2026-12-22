@@ -1,6 +1,7 @@
 # commons-value — Release Information
 
 The build declares version 0.2.0.
+Use `MapVal.put(key, value)` in place of `MapVal.add(key, value)` in this version.
 [Install](README.md#install) gives the dependency coordinate and runtime prerequisites.
 
 ## Compatibility Reference

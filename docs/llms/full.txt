@@ -90,7 +90,7 @@ collection.first()
 
 ### Regex
 
-- **`StrVal.toRegex(doCaseIgnore: Boolean = false): Regex`** -- Escapes special characters, replaces `Unsure` core strings with regex patterns (`.*`, signed decimal with optional fraction and exponent for `NUM`, `(true|false)`).
+- **`StrVal.toRegex(doCaseIgnore: Boolean = false): Regex`** — Escapes literal text and substitutes both `Unsure.core` and `Unsure.toString()` placeholders. `ANY` and `STR` use `.*`, `BOOL` uses `(true|false)` and `NUM` uses `-?\d+(\.\d+)?([eE][+-]?\d+)?`.
 - **`Unsure.toRegex(doCaseIgnore: Boolean = false): Regex`** -- Returns the regex pattern for the `Unsure` variant.
 
 ### Range Checks (on `Number`)
@@ -103,6 +103,38 @@ collection.first()
 ### String Interop
 
 - **`String.startsWith(other: StrVal): Boolean`** -- Checks prefix against `StrVal.core`.
+
+### Numeric and Boolean operations
+
+- **`String.decimalPrefix(): String?`** — Returns the longest signed decimal prefix or `null` if none exists.
+- **`Double.truncatedIntVal(): IntVal?`** — Truncates toward zero in the [supported range](../design-float-truncation.md#function) and returns `null` outside it.
+- **`<R> checkedPower(base: Long, exponent: Long, finishExact: (power: Long) -> R, finishOverflow: (scale: Double, factor: Double, remaining: Long) -> R): R`** — Returns the exact completion or the result of the overflow continuation at the first overflowing product.
+- **`<T : IPrimitiveVal> computeConverted(left: IPrimitiveVal, right: IPrimitiveVal, convert: (IPrimitiveVal) -> T?, op: (T, T) -> IPrimitiveVal?): IPrimitiveVal?`** — Converts both operands in order and calls `op` only if both conversions succeed. Otherwise returns `null`.
+- **`IPrimitiveVal.isZero(): Boolean`** — Recognizes integer zero and both floating-point zeros.
+- **`BoolVal.not(): BoolVal`** — Negates the receiver.
+- **`BoolVal.and(other: BoolVal): BoolVal`** — Returns true when both operands are true.
+- **`BoolVal.or(other: BoolVal): BoolVal`** — Returns true when either operand is true.
+- **`BoolVal.xor(other: BoolVal): BoolVal`** — Returns true when the operands differ.
+
+### Bytes and text runs
+
+- **`String.asciiFold(): String`** — Lowercases only ASCII uppercase letters.
+- **`String.byteString(): String`** — Represents each byte of the canonical text by one character with the same unsigned code.
+- **`StrVal.bytewiseNot(): StrVal`** — Inverts every bit of each byte.
+- **`StrVal.zipBytes(other: StrVal, shorter: Boolean, combine: (Int, Int) -> Int): StrVal`** — Combines unsigned byte pairs and keeps the low eight bits. With `shorter = false`, copies the longer tail unchanged.
+- **`<T> mergeLiteralRuns(parts: List<T>, literalText: (T) -> String?, makeLiteral: (String) -> T): List<T>`** — Canonicalizes adjacent literal text together and supplies one empty literal if nothing remains.
+- **`<T> String.matchesLiteralParts(parts: List<T>, literalText: (T) -> String?): Boolean`** — Matches literals by byte with gaps for nonliteral parts. Adjacent literals raise `IllegalArgumentException`.
+- **`<S, P> splitTextRuns(items: List<S>, textOf: (S) -> String?, textItem: (String) -> S, separator: Regex, assemble: (List<S>) -> P): List<P>`** — Splits text items at matches, preserves opaque items and assembles each part in order.
+
+### Identity bytes and escaping
+
+- **`String.encodeGeneralizedUtf8(): ByteArray`** — Encodes each unpaired surrogate in three bytes and all other text as UTF-8.
+- **`IPrimitiveVal.identityBytes(): ByteArray`** — Returns the [identity representation](../spec-identity-bytes.md) for this primitive.
+- **`MessageDigest.updateFramed(part: ByteArray): Unit`** — Supplies the four-byte big-endian length followed by the bytes.
+- **`String.hasSurrogatePairAt(index: Int): Boolean`** — Checks for a pair starting at the given index. An invalid index raises `IndexOutOfBoundsException`.
+- **`IValue.holdsKeptSurrogate(): Boolean`** — Searches strings and map keys recursively for a [kept surrogate](../glossary/glossary-values.md#kept-surrogate).
+- **`String.escapeKeptSurrogates(): String`** — Doubles U+E000 and escapes each kept surrogate with U+E000 and four hexadecimal digits.
+- **`IValue.escapeKeptSurrogates(): IValue`** — Applies string escaping recursively to strings and map keys.
 
 ## Configuration
 
@@ -132,7 +164,7 @@ copy.single()
 ### Sealed Interfaces
 
 - **`IValue`** -- Root sealed interface with `val core: Any?`. `deepCopy(): IValue` returns an equal value with independent mutable containers. Keep every occurrence at depth 1000 or less, counting the root as zero. `deepCopy()` throws `IllegalArgumentException` for deeper mutable containers and cycles but can return [immutable leaves at depth 1001](../design-collection.md#open-gaps).
-- **`IPrimitiveVal : IValue, Comparable<IPrimitiveVal>`** -- Sealed interface for Primitive Value instances. `compareTo` is a total order: kinds rank `NullVal < BoolVal < numeric < StrVal < Unsure`; `IntVal` and `FloatVal` compare by exact numeric value; `NaN` orders above every number; `-0.0` is order-equivalent to `0.0`; `StrVal` compares lexicographically; `Unsure` by declaration order. The order is inconsistent with `equals`: equal-valued `IntVal`/`FloatVal` pairs compare as equivalent yet are not equal.
+- **`IPrimitiveVal : IValue, Comparable<IPrimitiveVal>`** — `compareTo` can return zero for unequal values. See [comparison rules](../design-primitive.md#iprimitiveval).
 - **`ICollectionVal : IValue`** -- Sealed interface for Collection Value instances.
 
 ### Primitive Types
@@ -148,8 +180,64 @@ copy.single()
 
 - **`ListVal(core: ArrayList<IValue>) : MutableList<IValue>`** -- Mutable ordered list delegating to `core`; the full `MutableList` API and stdlib collection extensions apply. Constructors: `ListVal()`, `ListVal(size: Int)`, `ListVal(List<IValue>)`, `ListVal(vararg IValue)`. Override: `deepCopy(): ListVal`.
 - **`SetVal(core: LinkedHashSet<IValue>) : MutableSet<IValue>`** -- Mutable insertion-ordered set delegating to `core`; the full `MutableSet` API and stdlib collection extensions apply. Constructors: `SetVal()`, `SetVal(size: Int)`, `SetVal(Collection<IValue>)`, `SetVal(vararg IValue)`, `SetVal(Sequence<IValue>)`. Override: `deepCopy(): SetVal`.
-- **`MapVal(core: LinkedHashMap<String, IValue>) : MutableMap<String, IValue>`** -- Mutable insertion-ordered string-keyed map delegating to `core`; the full `MutableMap` API and stdlib map extensions apply. Constructors: `MapVal()`, `MapVal(size: Int)`, `MapVal(Map<String, IValue>)`, `MapVal(vararg Pair<String, IValue>)`, `MapVal(Sequence<Pair>)`, `MapVal(List<Pair>)`. Override: `deepCopy(): MapVal`.
-- **`RangeVal(start: IntVal, endInclusive: IntVal)`** -- Integer range. Constructor: `RangeVal(Number, Number)`. Properties: `first: Long`, `last: Long`. Operators: `contains(Number)`, `contains(IntVal)`, `contains(RangeVal)`, `plus(RangeVal)`. Infix: `before(RangeVal)`, `after(RangeVal)` (strict: ranges sharing a boundary point are neither). Methods: `map(transform: (IntVal) -> R): List<R>`.
+- **`MapVal(core: LinkedHashMap<String, IValue> = LinkedHashMap())`** — Delegates `MutableMap<String, IValue>` to the supplied map and keeps its iteration policy. The default map uses insertion order.
+- **`MapVal(size: Int)`** — Allocates an empty map for the expected size.
+- **`MapVal(value: Map<String, IValue>)`** — Copies entries in iteration order.
+- **`MapVal(vararg value: Pair<String, IValue>)`** — Inserts pairs in argument order.
+- **`MapVal(values: Sequence<Pair<String, IValue>>)`** — Reads pairs from the sequence.
+- **`MapVal(values: List<Pair<String, IValue>>)`** — Reads pairs in list order.
+- **`MapVal.deepCopy(): MapVal`** — Recursively copies the mapped values under the `IValue` depth limit.
+- **`RangeVal(start: IntVal, endInclusive: IntVal)`** — Stores two inclusive bounds exposed as `first: Long` and `last: Long`.
+- **`RangeVal(start: Long, endInclusive: Long)`** — Wraps both bounds in `IntVal`.
+- **`RangeVal(start: Number, endInclude: Number)`** — Converts both bounds with `toLong()`.
+- **`RangeVal.contains(num: Long): Boolean`** — Tests inclusive membership.
+- **`RangeVal.contains(num: Number): Boolean`** — Uses the [numeric membership rules](../design-collection.md#rangeval). Invalid decimal text raises `NumberFormatException`.
+- **`RangeVal.contains(num: IntVal): Boolean`** — Tests the integer against both bounds.
+- **`RangeVal.contains(range: RangeVal): Boolean`** — Tests both endpoints for membership.
+- **`RangeVal.plus(range: RangeVal): RangeVal`** — Takes the lesser start and greater end.
+- **`RangeVal.before(range: RangeVal): Boolean`** — Tests whether the receiver ends strictly before the other start.
+- **`RangeVal.after(range: RangeVal): Boolean`** — Tests whether the receiver starts strictly after the other end.
+- **`<R> RangeVal.map(transform: (IntVal) -> R): List<R>`** — Transforms the two bounds in order.
+- **`RangeVal.deepCopy(): RangeVal`** — Returns the immutable receiver.
+
+### Trees and counted histories
+
+- **`StoredTree<out E>`** — Exposes `entry: E` and nullable `left` and `right` children. Construction is internal.
+- **`StoredTreeLink<out E>`** — Exposes `weight: Int`, `tree: StoredTree<E>` and `rest: StoredTreeLink<E>?`. Construction is protected.
+- **`<E> StoredTreeLink<E>?.prepend(entry: E): StoredTreeLink<E>`** — Shares the previous trees. Weight overflow raises `IllegalStateException`.
+- **`<E> StoredTreeLink<E>?.newestFirst(): MutableList<E>`** — Collects entries in preorder in a fresh list.
+- **`StoredTrees(propertyKey: String)`** — Identifies a stored property in validation messages.
+- **`StoredTrees.malformed(reason: String): String`** — Formats the property name and reason.
+- **`StoredTrees.asList(value: IValue, what: String, size: Int? = null): List<IValue>`** — Returns the list contents. A wrong kind or specified size mismatch raises `IllegalStateException`.
+- **`StoredTrees.text(value: IValue, what: String): String`** — Reads a string or raises `IllegalStateException` for another kind.
+- **`StoredTrees.asInt(value: IValue, what: String): Int`** — Reads an integer in `0..Int.MAX_VALUE` or raises `IllegalStateException`.
+- **`<E> StoredTrees.encode(stored: ListVal?, entry: E, encodeEntry: (E) -> IValue): ListVal`** — Prepends an encoded entry. Invalid leading links or weight overflow raise `IllegalStateException`.
+- **`<E> StoredTrees.decode(trees: ListVal, capture: (IValue) -> E): StoredTreeLink<E>?`** — Validates the structure and captures entries. Returns `null` for an empty list and raises `IllegalStateException` for malformed structure.
+- **`CountedEntry<out K>(key: K, count: Int)`** — Pairs a stable key with its count.
+- **`CountedHistory<K>(trees: StoredTreeLink<CountedEntry<K>>?, size: Int)`** — Wraps a root and the caller-supplied entry count.
+- **`<K> CountedHistory.prepend(before: CountedHistory<K>?, key: K, count: Int): CountedHistory<K>`** — Adds an entry even for a repeated key. Weight overflow raises `IllegalStateException`.
+- **`<K> CountedHistory.from(counted: Map<K, Int>): CountedHistory<K>`** — Builds the history in map iteration order. Weight overflow raises `IllegalStateException`.
+- **`CountedHistory<K>.counted(): Map<K, Int>`** — Returns the latest count per key in first insertion order.
+- **`CountedHistory<K>.equals(other: Any?): Boolean`** — Compares recorded sizes and newest-first entries.
+- **`CountedHistory<K>.hashCode(): Int`** — Hashes the newest-first list.
+
+### Bounded joins
+
+- **`BoundedJoinElement<out M, out T, out S : Any>`** — Represents one of the following three inputs.
+- **`BoundedJoinElement.Members<out M>(members: Set<M>)`** — Holds exact members.
+- **`BoundedJoinElement.PastK<out M, out T, out S : Any>(kept: Set<M>, types: Set<T>, summary: S?)`** — Holds retained members, normalized types and an optional summary.
+- **`BoundedJoinElement.Unknown<out T>(types: Set<T>)`** — Represents an unknown input with the given types.
+- **`BoundedJoinPolicy<M, T, S : Any>(keeps: (M) -> Boolean, typesOf: (M) -> Set<T>, plainSummary: S, generalize: (M) -> M = { it }, summaryOf: (M) -> S? = { null }, combineSummary: (S, S) -> S = { _, _ -> plainSummary }, normalizeTypes: (Set<T>) -> Set<T> = { it })`** — Supplies member, type and summary operations.
+- **`BoundedJoin<M, T, S : Any>(k: Int, policy: BoundedJoinPolicy<M, T, S>)`** — Sets the exact member bound. A bound below one raises `IllegalArgumentException`.
+- **`BoundedJoin<M, T, S>.join(values: Iterable<BoundedJoinElement<M, T, S>>, forcePastK: Boolean = false): BoundedJoinElement<M, T, S>`** — Combines inputs under the policy. Forcing `PastK` bypasses the exact result even for empty input.
+
+### Comparison and enumeration
+
+- **`StoredValueOrder : Comparator<IValue?>`** — Orders absence, integers, text and lists by kind and then content.
+- **`StoredValueOrder.compare(left: IValue?, right: IValue?): Int`** — Returns zero for identical references. An inspected unsupported kind raises `IllegalStateException`.
+- **`<T> forEachCombination(groups: List<List<T>>, action: (List<T>) -> Unit): Unit`** — Visits one tuple at a time with the rightmost index advancing fastest.
+- **`OrderedComparison`** — Exposes `order: Int?`, `canReturn: Boolean` and `mayRaise: Boolean`.
+- **`<K, R : OrderedComparison> firstDifference(keys: Iterable<K>, result: (order: Int?, canReturn: Boolean, mayRaise: Boolean) -> R, compare: (K) -> R): R`** — Combines comparisons in order until a known difference, a nonreturning result or exhaustion.
 
 ## Configuration
 
@@ -166,16 +254,16 @@ copy.single()
 - `BoolVal` uses singleton instances. `BoolVal(true) === BoolVal.T` is always `true`.
 - `NullVal` is a `data object`. Identity comparison (`===`) and equality (`==`) both work.
 - `Unsure.new(String)` returns `null` when the string does not match a known `Unsure.core` value.
-- `IntVal` stores `Long`, `FloatVal` stores `Double` -- no type ambiguity.
+- Use `IntVal` for signed 64-bit integers and `FloatVal` for binary64 numbers.
 - `compareTo` is inconsistent with `equals`: `IntVal(1L)` and `FloatVal(1.0)` compare as equivalent but are not equal. `TreeSet` and `TreeMap` collapse comparator-equivalent keys; `sorted()` and hash collections keep both.
 # commons-value llms — documentation navigation
 
 | File | Content |
 |------|---------|
-| [conversions.md](conversions.md) | Conversions reference |
-| [core.md](core.md) | Core reference |
+| [conversions.md](conversions.md) | Native inputs, JSON projection, patterns and numeric bounds |
+| [core.md](core.md) | Value constructors, comparison and copying |
 | [full.txt](full.txt) | Concatenated agent index and usage modules |
-| [serializers.md](serializers.md) | Serializers reference |
+| [serializers.md](serializers.md) | Material formats and serialization errors |
 # Serializers
 
 > Serialize and deserialize `IValue` instances to `ByteArray`, `ByteBuffer`, or `CharBuffer`.
@@ -213,6 +301,20 @@ val restored = serializer.deserialize(bytes)
 
 - **`Type(byte: Byte, str: String)`** -- Type Tag enum. Entries: `NULL`, `STR`, `STR_BYTES`, `BOOL`, `BOOL_TRUE`, `BOOL_FALSE`, `UNSURE_ANY`, `UNSURE_STR`, `UNSURE_NUM`, `UNSURE_BOOL`, `INT`, `FLOAT`, `RANGE`, `LIST`, `SET`, `MAP`.
 
+### Wire format helpers
+
+- **`String.asHexInt(): Int`** — Parses unsigned hexadecimal bits. Invalid or out-of-range text raises `NumberFormatException`.
+- **`Int.asHexString(): String`** — Renders the integer bits in hexadecimal.
+- **`ByteBuffer.getArray(size: Int): ByteArray`** — Reads the requested bytes. A negative or excessive size raises `IllegalArgumentException`.
+- **`ByteBuffer.getString(size: Int? = null): String`** — Reads strict UTF-8 using the given size or a four-byte prefix. An incomplete prefix raises `BufferUnderflowException`, an invalid size raises `IllegalArgumentException` and malformed text raises `CharacterCodingException`.
+- **`byteBufferOf(vararg elements: Byte): ByteBuffer`** — Wraps the supplied bytes.
+- **`ByteBuffer.put(type: Type): ByteBuffer`** — Writes one Type Tag byte. A full buffer raises `BufferOverflowException` and a read-only buffer raises `ReadOnlyBufferException`.
+- **`String.asCharBuffer(): CharBuffer`** — Wraps a copy of the characters.
+- **`CharBuffer.getBuffer(until: Char): CharBuffer`** — Copies up to the delimiter and consumes it if present. Otherwise copies the remainder.
+- **`CharBuffer.getBuffer(size: Int): CharBuffer`** — Copies the requested characters. A negative or excessive size raises `IllegalArgumentException`.
+- **`CharBuffer.getString(until: Char): String`** — Returns text before the delimiter and consumes it if present. Otherwise returns the remaining text.
+- **`CharBuffer.getString(size: Int): String`** — Reads exactly the requested number of characters. A negative or excessive size raises `IllegalArgumentException`.
+
 ## Configuration
 
 - No configuration is required.
@@ -223,6 +325,6 @@ val restored = serializer.deserialize(bytes)
 - `DftByteBufferSerializerImpl` serializes `RangeVal` bounds as two `IntVal` values (`Long`-backed).
 - `DftCharBufferSerializerImpl` uses hex-encoded element counts for collections and string lengths; hex prefixes parse as unsigned Int bit patterns; size validation rejects a decoded negative size or count.
 - All three serializers are `object` singletons. No instantiation needed.
-- Serializers handle nested collections (e.g., `ListVal` containing `MapVal`) up to 1000 nesting levels.
-- `deserialize` consumes the whole material; a valid encoding followed by extra bytes or chars raises `ValFormatException`.
+- Count the root at depth zero. The format limit is 1000. The [buffer serializers can exhaust the stack](../design-serializer.md#open-gaps) before checking excessive depth.
+- `deserialize` rejects material left after a complete frame. In `DftByteArraySerializerImpl` a string consumes its entire window and a container reads entries to the end of its window.
 - A `StrVal` holding an unpaired unit U+DC80..U+DCFF (a byte outside UTF-8) serializes under `STR_BYTES` and round-trips; reject or repair unpaired surrogates in map keys, and other unpaired surrogates in a `StrVal`, before `serialize`.
