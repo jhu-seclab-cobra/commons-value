@@ -53,7 +53,7 @@ collection.first()
 
 ### Regex
 
-- **`StrVal.toRegex(doCaseIgnore: Boolean = false): Regex`** -- Escapes special characters, replaces `Unsure` core strings with regex patterns (`.*`, signed decimal with optional fraction and exponent for `NUM`, `(true|false)`).
+- **`StrVal.toRegex(doCaseIgnore: Boolean = false): Regex`** — Escapes literal text and substitutes both `Unsure.core` and `Unsure.toString()` placeholders. `ANY` and `STR` use `.*`, `BOOL` uses `(true|false)` and `NUM` uses `-?\d+(\.\d+)?([eE][+-]?\d+)?`.
 - **`Unsure.toRegex(doCaseIgnore: Boolean = false): Regex`** -- Returns the regex pattern for the `Unsure` variant.
 
 ### Range Checks (on `Number`)
@@ -66,6 +66,38 @@ collection.first()
 ### String Interop
 
 - **`String.startsWith(other: StrVal): Boolean`** -- Checks prefix against `StrVal.core`.
+
+### Numeric and Boolean operations
+
+- **`String.decimalPrefix(): String?`** — Returns the longest signed decimal prefix or `null` if none exists.
+- **`Double.truncatedIntVal(): IntVal?`** — Truncates toward zero in the [supported range](../design-float-truncation.md#function) and returns `null` outside it.
+- **`<R> checkedPower(base: Long, exponent: Long, finishExact: (power: Long) -> R, finishOverflow: (scale: Double, factor: Double, remaining: Long) -> R): R`** — Returns the exact completion or the result of the overflow continuation at the first overflowing product.
+- **`<T : IPrimitiveVal> computeConverted(left: IPrimitiveVal, right: IPrimitiveVal, convert: (IPrimitiveVal) -> T?, op: (T, T) -> IPrimitiveVal?): IPrimitiveVal?`** — Converts both operands in order and calls `op` only if both conversions succeed. Otherwise returns `null`.
+- **`IPrimitiveVal.isZero(): Boolean`** — Recognizes integer zero and both floating-point zeros.
+- **`BoolVal.not(): BoolVal`** — Negates the receiver.
+- **`BoolVal.and(other: BoolVal): BoolVal`** — Returns true when both operands are true.
+- **`BoolVal.or(other: BoolVal): BoolVal`** — Returns true when either operand is true.
+- **`BoolVal.xor(other: BoolVal): BoolVal`** — Returns true when the operands differ.
+
+### Bytes and text runs
+
+- **`String.asciiFold(): String`** — Lowercases only ASCII uppercase letters.
+- **`String.byteString(): String`** — Represents each byte of the canonical text by one character with the same unsigned code.
+- **`StrVal.bytewiseNot(): StrVal`** — Inverts every bit of each byte.
+- **`StrVal.zipBytes(other: StrVal, shorter: Boolean, combine: (Int, Int) -> Int): StrVal`** — Combines unsigned byte pairs and keeps the low eight bits. With `shorter = false`, copies the longer tail unchanged.
+- **`<T> mergeLiteralRuns(parts: List<T>, literalText: (T) -> String?, makeLiteral: (String) -> T): List<T>`** — Canonicalizes adjacent literal text together and supplies one empty literal if nothing remains.
+- **`<T> String.matchesLiteralParts(parts: List<T>, literalText: (T) -> String?): Boolean`** — Matches literals by byte with gaps for nonliteral parts. Adjacent literals raise `IllegalArgumentException`.
+- **`<S, P> splitTextRuns(items: List<S>, textOf: (S) -> String?, textItem: (String) -> S, separator: Regex, assemble: (List<S>) -> P): List<P>`** — Splits text items at matches, preserves opaque items and assembles each part in order.
+
+### Identity bytes and escaping
+
+- **`String.encodeGeneralizedUtf8(): ByteArray`** — Encodes each unpaired surrogate in three bytes and all other text as UTF-8.
+- **`IPrimitiveVal.identityBytes(): ByteArray`** — Returns the [identity representation](../spec-identity-bytes.md) for this primitive.
+- **`MessageDigest.updateFramed(part: ByteArray): Unit`** — Supplies the four-byte big-endian length followed by the bytes.
+- **`String.hasSurrogatePairAt(index: Int): Boolean`** — Checks for a pair starting at the given index. An invalid index raises `IndexOutOfBoundsException`.
+- **`IValue.holdsKeptSurrogate(): Boolean`** — Searches strings and map keys recursively for a [kept surrogate](../glossary/glossary-values.md#kept-surrogate).
+- **`String.escapeKeptSurrogates(): String`** — Doubles U+E000 and escapes each kept surrogate with U+E000 and four hexadecimal digits.
+- **`IValue.escapeKeptSurrogates(): IValue`** — Applies string escaping recursively to strings and map keys.
 
 ## Configuration
 
