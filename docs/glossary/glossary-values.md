@@ -32,7 +32,7 @@ The value family: the closed set of data items the library represents, serialize
 
 ### Collection Value
 - **Is a:** Value
-- **Definition:** A Value that aggregates other Value instances in one of four forms, an ordered list, a set, a string-keyed map or an integer range, whose elements may themselves be Collection Value instances.
+- **Definition:** A Value represented by a mutable list, set or string-keyed map of Value instances, or by an immutable integer range.
 - **Example:** `ListVal(StrVal("a"), IntVal(1))` → a Collection Value of the list form holding two Primitive Value instances.
 - **Source:** `ICollectionVal.kt` `ICollectionVal`; `ListVal.kt` `ListVal`; `SetVal.kt` `SetVal`; `MapVal.kt` `MapVal`; `RangeVal.kt` `RangeVal`
 
@@ -60,10 +60,27 @@ The value family: the closed set of data items the library represents, serialize
 
 ## Lists
 
+### Counted history
+- **Definition:** A sequence of key and count pairs that preserves repeated keys.
+- **Example:** Recording `("a", 1)` and then `("a", 2)` leaves two entries for `"a"`.
+- **Source:** `CountedHistory.kt` `CountedHistory`, `CountedEntry.kt` `CountedEntry`
+
 ### Persistent list of trees
-- **Definition:** An ordered sequence represented by complete binary trees in which prepending an entry shares earlier trees and leaves earlier versions available.
+- **Definition:** An ordered sequence stored in perfect binary trees. Prepending an entry shares earlier trees and leaves earlier versions available.
 - **Example:** Prepending `c` to the two single-entry trees `b` and `a` gives one tree with root `c`, left child `b` and right child `a`.
 - **Source:** `StoredTrees.kt` `StoredTrees`, `StoredTreeLink`, `StoredTree`
+
+## String representation
+
+### Kept surrogate
+- **Definition:** An unpaired UTF-16 surrogate outside U+DC80..U+DCFF.
+- **Example:** An isolated U+D83D remains in `StrVal.core`.
+- **Source:** `IdentityBytes.kt` `hasKeptSurrogate`
+
+### Byte unit
+- **Definition:** An unpaired UTF-16 unit in U+DC80..U+DCFF representing one byte outside a well-formed UTF-8 sequence.
+- **Example:** The byte `FF` becomes U+DCFF.
+- **Source:** `StrValBytes.kt` `isByteOutsideUtf8`, `decodeBytes`
 
 ## Serialization
 
