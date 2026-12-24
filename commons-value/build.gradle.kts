@@ -55,6 +55,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.test {
+    // `DesignLinkTest` reads the pages, so a change of pages alone reruns the task.
+    inputs.dir("../docs").withPropertyName("designPages").withPathSensitivity(PathSensitivity.RELATIVE)
     useJUnitPlatform {
         excludeTags("performance")
     }
