@@ -4,8 +4,8 @@ package edu.jhu.cobra.commons.value
 
 /**
  * Projects this value onto a JSON tree of plain JVM objects: `null`, [String], [Long], [Double],
- * [Boolean], [List] and [Map] with [String] keys. Any JSON writer serializes the result directly,
- * so this module carries no JSON dependency.
+ * [Boolean], [List] and [Map] with [String] keys. A `NaN` or infinite float stays a [Double], for which
+ * JSON has no literal.
  *
  * The projection is deterministic and one-way: [Unsure] renders as its enum name, [RangeVal] as
  * the two-element list of its bounds, map entries sort by key, and set elements sort in the
@@ -34,9 +34,9 @@ private fun ICollectionVal.toJsonCollection(depth: Int): Any =
         is RangeVal -> core.map { it.core }
     }
 
-// Canonical total order over projected trees: by kind, then by content. Numbers compare by
-// numeric value, then by rendering so 1 and 1.0 stay distinct; lists and sorted map entries
-// compare element-wise, shorter first on a common prefix.
+// Canonical total order over projected trees: by kind, then by content. Numbers compare by their Double
+// value, then by rendering so 1 and 1.0 stay distinct; lists and sorted map entries compare element-wise,
+// shorter first on a common prefix.
 private object JsonTreeOrder : Comparator<Any?> {
     override fun compare(
         a: Any?,

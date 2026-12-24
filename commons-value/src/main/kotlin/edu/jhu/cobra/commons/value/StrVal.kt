@@ -119,9 +119,9 @@ public class StrVal : IPrimitiveVal {
     public fun contains(substring: String): Boolean = core.contains(substring)
 
     /**
-     * Returns the length of the string.
+     * Returns the number of UTF-16 units of [core], which is neither the byte count nor the code point count.
      *
-     * @return The number of characters in the string.
+     * @return The number of UTF-16 units of [core].
      */
     public val length: Int get() = core.length
 
@@ -161,9 +161,9 @@ public class StrVal : IPrimitiveVal {
 
 /**
  * Returns the byte sequence this string stands for: the UTF-8 bytes of each character, byte `XX`
- * for each unpaired unit U+DCXX, and the three bytes of the generalized UTF-8 form of each other
- * unpaired surrogate. [ByteArray.strVal] gives back this value only when it holds no unpaired
- * surrogate outside U+DC80..U+DCFF; for `StrVal("\uD83D")` it gives `StrVal("\uDCED\uDCA0\uDCBD")`.
+ * for each unpaired unit U+DCXX with `XX` in 80..FF, and the three bytes of the generalized UTF-8 form of
+ * each other unpaired surrogate. [ByteArray.strVal] gives back this value only when it holds no unpaired
+ * surrogate outside U+DC80..U+DCFF.
  *
  * @return The bytes of this string
  */
@@ -173,9 +173,9 @@ public fun StrVal.toByteArray(): ByteArray = core.encodeBytes()
  * Returns the index of the first unpaired unit U+DC80..U+DCFF at or after [startIndex], or -1 when
  * there is none.
  *
- * A high surrogate followed by a low surrogate is one pair, so the low unit DC80 of U+1F480
- * (D83D DC80) is not returned when [startIndex] is a character's first unit. Applied to a
- * [StrVal.core] from such an index, the result is the next unit that stands for a byte outside UTF-8.
+ * A high surrogate followed by a low surrogate is one pair, so its low unit is not returned when
+ * [startIndex] is a character's first unit. Applied to a [StrVal.core] from such an index, the result
+ * is the next unit that stands for a byte outside UTF-8.
  *
  * @param startIndex The index of a character's first unit; a negative index reads as 0
  * @return The index of the unit, or -1

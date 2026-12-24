@@ -10,15 +10,7 @@ import java.nio.charset.CharacterCodingException
 
 // Design: docs/design-serializer.md#wirevalidation-validation-helpers
 
-/**
- * Validates that a string contains no unpaired UTF-16 surrogate characters.
- *
- * An unpaired surrogate cannot survive a charset transcoding round-trip, so serializers reject
- * it at serialize instead of corrupting the value silently.
- *
- * @return The validated string
- * @throws IllegalArgumentException if the string contains an unpaired surrogate
- */
+/** This string, or IllegalArgumentException for an unpaired surrogate, which UTF-8 transcoding would replace. */
 internal fun String.requireWellFormedUtf16(): String {
     var index = 0
     while (index < length) {
@@ -47,24 +39,10 @@ private fun String.requireSurrogatesPaired(from: Int): String {
     return this
 }
 
-/**
- * Whether this string holds an unpaired unit U+DC80..U+DCFF, the unit of one byte outside UTF-8.
- *
- * Decoding a [Type.STR_BYTES] payload rejects a string for which this is `false`, and decoding a
- * binary [Type.STR] payload rejects a string for which this is `true`, so each string has one material
- * per format.
- *
- * @return `true` if [StrVal.core] holds an unpaired unit U+DC80..U+DCFF
- */
+/** Whether the string holds an unpaired unit U+DC80..U+DCFF, which selects the [Type.STR_BYTES] tag. */
 internal fun StrVal.holdsByteOutsideUtf8(): Boolean = core.indexOfByteOutsideUtf8() >= 0
 
-/**
- * The type tag the serializers write for this string: [Type.STR_BYTES] when [StrVal.core] holds an
- * unpaired unit U+DC80..U+DCFF, [Type.STR] otherwise.
- *
- * @return The type tag of this string
- * @throws IllegalArgumentException if [StrVal.core] holds an unpaired surrogate outside U+DC80..U+DCFF
- */
+/** The tag written for this string; IllegalArgumentException for an unpaired surrogate outside U+DC80..U+DCFF. */
 internal fun StrVal.stringTag(): Type {
     var holdsByte = false
     var index = 0
@@ -88,40 +66,19 @@ internal fun StrVal.stringTag(): Type {
     return if (holdsByte) Type.STR_BYTES else Type.STR
 }
 
-/**
- * Validates that a decoded binary string payload holds no byte outside UTF-8.
- *
- * @return The validated string
- * @throws IllegalArgumentException if the payload holds a byte outside well-formed UTF-8
- */
+/** This string, or IllegalArgumentException when a `Str` payload holds a byte outside UTF-8. */
 internal fun StrVal.requireWellFormedUtf8(): StrVal {
     require(!holdsByteOutsideUtf8()) { "${Type.STR} payload is not well-formed UTF-8" }
     return this
 }
 
-/**
- * Validates that a decoded string-bytes payload holds a byte outside UTF-8.
- *
- * @return The validated string
- * @throws IllegalArgumentException if every byte of the payload is part of well-formed UTF-8
- */
+/** This string, or IllegalArgumentException when a `StrB` payload is well-formed UTF-8. */
 internal fun StrVal.requireByteOutsideUtf8(): StrVal {
     require(holdsByteOutsideUtf8()) { "${Type.STR_BYTES} payload is well-formed UTF-8: expected ${Type.STR}" }
     return this
 }
 
-/**
- * Runs a deserialization body and normalizes every decoding failure to [ValFormatException].
- *
- * Truncated material surfaces as [BufferUnderflowException], unparsable numbers as
- * [NumberFormatException], malformed UTF-8 as [CharacterCodingException], and validation
- * failures as [IllegalArgumentException]; all are rethrown as [ValFormatException] with the
- * original failure as cause.
- *
- * @param block The deserialization body to run
- * @return The value produced by [block]
- * @throws ValFormatException if [block] fails with any decoding exception
- */
+/** Runs [block] and rethrows its decoding failures as [ValFormatException] with the failure as cause. */
 internal inline fun <T> decodeMaterial(block: () -> T): T =
     try {
         block()
@@ -137,15 +94,7 @@ internal inline fun <T> decodeMaterial(block: () -> T): T =
         throw ValFormatException(e.message ?: "Malformed material", e)
     }
 
-/**
- * Validates a size or count prefix decoded from serialized material.
- *
- * @param size The decoded size or count value
- * @param remaining The number of units remaining in the material
- * @param context The name of the prefixed quantity, included in the error message
- * @return The validated size
- * @throws IllegalArgumentException if [size] is negative or exceeds [remaining]
- */
+/** [size] when it lies in 0..[remaining]; IllegalArgumentException naming [context] otherwise. */
 internal fun checkSizePrefix(
     size: Int,
     remaining: Int,
@@ -155,14 +104,7 @@ internal fun checkSizePrefix(
     return size
 }
 
-/**
- * Validates that a value decoded from serialized material has the expected type.
- *
- * @param value The decoded value
- * @param context The name of the decoded quantity, included in the error message
- * @return The value as an instance of [T]
- * @throws IllegalArgumentException if [value] is not an instance of [T]
- */
+/** [value] as a [T]; IllegalArgumentException naming [context] when it is not one. */
 internal inline fun <reified T : IValue> requireDecodedType(
     value: IValue,
     context: String,

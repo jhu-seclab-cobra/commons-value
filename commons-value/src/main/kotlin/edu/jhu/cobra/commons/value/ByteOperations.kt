@@ -24,8 +24,8 @@ public fun String.asciiFold(): String =
  * Maps the bytes of this canonical text ([StrVal.toByteArray]) to one character U+0000..U+00FF per byte.
  *
  * Pure ASCII text (every unit below U+0080) is returned unchanged without building a byte array. Well-formed
- * UTF-8 characters and unpaired units U+DC80..U+DCFF representing the same bytes produce identical results:
- * both `"é".byteString()` and `"\uDCC3\uDCA9".byteString()` give `"Ã©"`. The walk is linear in [length].
+ * UTF-8 characters and unpaired units U+DC80..U+DCFF representing the same bytes produce identical results.
+ * The walk is linear in [length].
  *
  * @return One ISO-8859-1 character per byte, or `this` when every character is ASCII.
  */

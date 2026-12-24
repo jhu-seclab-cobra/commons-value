@@ -52,8 +52,10 @@ public data class RangeVal(
     /**
      * Checks if the specified number is within the range.
      *
-     * Every [Number] kind is compared by its exact numeric value: no argument is rounded through
-     * [Double], and the range bounds are never rounded. NaN and infinite values are never contained.
+     * [Long], [Int], [Short] and [Byte] compare as [Long] values. A [Double] or [Float] compares as the decimal
+     * `Double.toString` renders for its [Double] value, which above 2^53 can differ from its exact value.
+     * Any other [Number] compares as the decimal its `toString` renders. The range bounds are never rounded.
+     * NaN and infinite values are never contained.
      *
      * @param num The number to check.
      * @return `true` if the number is within the range, `false` otherwise.

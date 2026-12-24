@@ -38,8 +38,8 @@ public fun ListVal?.orEmpty(): ListVal = this ?: ListVal()
 /**
  * Converts a map to a [MapVal].
  *
- * This extension property creates a new [MapVal] instance by converting each key to a string
- * and each value to an [IValue] using [toVal]. The mapping between keys and values is preserved.
+ * This extension property creates a new [MapVal] instance by converting each key with `toString` and each
+ * value to an [IValue] using [toVal]. Keys with equal strings keep the value of the last one in iteration order.
  *
  * @return A [MapVal] containing the converted key-value pairs
  * @throws IllegalArgumentException if any value cannot be converted to an [IValue]

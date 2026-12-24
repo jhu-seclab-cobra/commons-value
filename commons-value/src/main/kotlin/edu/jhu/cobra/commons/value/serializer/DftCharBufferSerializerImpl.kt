@@ -17,13 +17,8 @@ import java.nio.CharBuffer
 // Design: docs/design-serializer.md#dftcharbufferserializerimpl
 
 /**
- * A serializer implementation for [IValue] instances that handles serialization and deserialization
- * to and from [CharBuffer]. This implementation uses a string-based format for debugging purposes
- * or simple persistence scenarios, where a human-readable representation is beneficial.
- *
- * The serialization process converts [IValue] instances into a [CharBuffer], encoding their type
- * and content in a structured textual format. The deserialization process reconstructs [IValue]
- * instances from their serialized representation.
+ * [IValSerializer] that encodes every [IValue] subtype into a readable text [CharBuffer] and
+ * reconstructs it from that buffer.
  */
 public object DftCharBufferSerializerImpl : IValSerializer<CharBuffer> {
     // The container header "type:count:" carries two ':' delimiter characters.
@@ -54,11 +49,11 @@ public object DftCharBufferSerializerImpl : IValSerializer<CharBuffer> {
      * @param value The [IValue] instance to serialize.
      * @return A [CharBuffer] containing the serialized representation of the value.
      * @throws IllegalArgumentException If value nesting exceeds the supported depth (including cyclic
-     *   value graphs), or a map key contains an unpaired UTF-16 surrogate.
+     *   value graphs), a string value holds an unpaired surrogate outside U+DC80..U+DCFF, or a map key
+     *   contains an unpaired UTF-16 surrogate.
      */
     override fun serialize(value: IValue): CharBuffer = encode(value, depth = 0)
 
-    // Recursive encoding of one value; nesting depth is validated at every level.
     private fun encode(
         value: IValue,
         depth: Int,
@@ -110,24 +105,24 @@ public object DftCharBufferSerializerImpl : IValSerializer<CharBuffer> {
                 containerToBuffer(Type.SET, value.map { element -> encode(element, depth + 1) })
             }
 
-            is MapVal -> { // mapType:cnt_hex{key=element, key=element, key=element}
+            is MapVal -> {
                 val elements = value.map { (k, v) -> strFrame(k.requireWellFormedUtf16()) to encode(v, depth + 1) }
-                val eleCount = value.size.asHexString() // the counter for ele
+                val eleCount = value.size.asHexString()
                 val eleLength = elements.sumOf { (k, v) -> k.length + v.length + ENTRY_DELIMITER_CHARS }
                 val charBuffer = CharBuffer.allocate(Type.MAP.str.length + HEADER_DELIMITER_CHARS + eleCount.length + eleLength)
                 charBuffer
                     .put(Type.MAP.str)
                     .put(':')
                     .put(eleCount)
-                    .put(':') // mapType:cnt:
+                    .put(':')
                 elements.forEach { (k, v) ->
                     charBuffer
                         .put(k)
                         .put('=')
                         .put(v)
                         .put(',')
-                } // key=value,...
-                charBuffer.position(charBuffer.position() - 1).put(':').flip() // }
+                }
+                charBuffer.position(charBuffer.position() - 1).put(':').flip()
             }
         }
     }
@@ -147,8 +142,8 @@ public object DftCharBufferSerializerImpl : IValSerializer<CharBuffer> {
             .put(type.str)
             .put(':')
             .put(eleCount)
-            .put(':') // type:cnt:
-        elements.forEach { element -> charBuffer.put(element).put(',') } // element,element,...
+            .put(':')
+        elements.forEach { element -> charBuffer.put(element).put(',') }
         return charBuffer.position(charBuffer.position() - 1).put(':').flip()
     }
 
@@ -177,17 +172,14 @@ public object DftCharBufferSerializerImpl : IValSerializer<CharBuffer> {
     ): IValue {
         checkNestingDepth(depth)
         return when (val type = material.getString(':')) {
-            // nullType:
             Type.NULL.str -> {
                 NullVal
             }
 
-            // strType:cnt{}
             Type.STR.str -> {
                 StrVal(core = readStrText(material))
             }
 
-            // strBytesType:byte_cnt_hex:hex_pairs
             Type.STR_BYTES.str -> {
                 readStrBytesBody(material)
             }
@@ -224,27 +216,27 @@ public object DftCharBufferSerializerImpl : IValSerializer<CharBuffer> {
                 Unsure.ANY
             }
 
-            Type.RANGE.str -> { // range_type:num,num
+            Type.RANGE.str -> {
                 val start = material.getString(',').toLong()
                 val endInclude = material.getString(':').toLong()
-                RangeVal(start, endInclude) // handle the start and endInclude
+                RangeVal(start, endInclude)
             }
 
-            Type.LIST.str -> { // list_type:hex_cnt{element, element,...}
+            Type.LIST.str -> {
                 val eleCount = readContainerCount(material)
                 ListVal(size = eleCount).also { list ->
                     readContainerElements(material, eleCount, depth + 1) { list.plusAssign(it) }
                 }
             }
 
-            Type.SET.str -> { // set_type:hex_cnt{element, element,...}
+            Type.SET.str -> {
                 val eleCount = readContainerCount(material)
                 SetVal(size = eleCount).also { set ->
                     readContainerElements(material, eleCount, depth + 1) { set.plusAssign(it) }
                 }
             }
 
-            Type.MAP.str -> { // mapType:hex_cnt{key=value,key=value,...}
+            Type.MAP.str -> {
                 val eleCount = checkSizePrefix(material.getString(':').asHexInt(), material.remaining(), "entry count")
                 val container = MapVal(size = eleCount)
                 repeat(eleCount) { index ->

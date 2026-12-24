@@ -28,10 +28,7 @@ private const val PAYLOAD_BITS = 6
 /** Whether this unit is U+DC80..U+DCFF, the unit of one byte outside UTF-8. */
 internal fun Char.isByteOutsideUtf8(): Boolean = code in FIRST_BYTE_UNIT..LAST_BYTE_UNIT
 
-/**
- * Decodes [bytes] greedily: each well-formed UTF-8 sequence (Unicode Table 3-7) becomes its character,
- * and each other byte `XX` becomes the unit U+DCXX. The result is canonical.
- */
+/** Decodes [bytes] greedily to canonical text: well-formed UTF-8 as characters, each other byte XX as U+DCXX. */
 internal fun decodeBytes(bytes: ByteArray): String {
     if (bytes.isWellFormedUtf8()) return String(bytes, Charsets.UTF_8)
     val text = StringBuilder(bytes.size)
@@ -49,11 +46,7 @@ internal fun decodeBytes(bytes: ByteArray): String {
     return text.toString()
 }
 
-/**
- * The canonical text of [text]: each maximal run of unpaired units U+DC80..U+DCFF is replaced by the
- * decoding of the bytes it stands for, and every other unit is kept. Every `StrVal` constructor argument
- * passes here; text without a unit in D800..DFFF is returned unchanged.
- */
+/** [text] with each maximal run of units U+DC80..U+DCFF replaced by the decoding of the bytes it stands for. */
 internal fun canonical(text: String): String {
     var index = 0
     while (index < text.length) {
@@ -107,7 +100,6 @@ private fun String.unitRunEnd(start: Int): Int {
     return end
 }
 
-// 2 for a high surrogate followed by a low surrogate, 1 for any other unit.
 private fun String.pairOrUnitLength(index: Int): Int =
     if (hasSurrogatePairAt(index)) 2 else 1
 
@@ -118,10 +110,7 @@ private fun String.unitRunStartsSequence(
     end: Int,
 ): Boolean = (start until end).any { from -> wellFormedLength(from, end) { this[it].code - BYTE_UNIT_BASE } != 0 }
 
-/**
- * Encodes each character as UTF-8, each unpaired unit U+DC80..U+DCFF as its byte, and each other
- * unpaired surrogate as the three bytes of its generalized UTF-8 form.
- */
+/** UTF-8 of this text; a lone U+DC80..U+DCFF gives its byte, any other lone surrogate three bytes. */
 internal fun String.encodeBytes(): ByteArray {
     if (none { it.isSurrogate() }) return toByteArray(Charsets.UTF_8)
     var size = 0

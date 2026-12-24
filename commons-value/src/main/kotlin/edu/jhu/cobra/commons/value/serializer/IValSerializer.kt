@@ -9,8 +9,8 @@ import edu.jhu.cobra.commons.value.IValue
  *
  * Raised by every [IValSerializer.deserialize] implementation for any defect in the material:
  * unknown type tags, truncated payloads, invalid size or count prefixes, unparsable numbers,
- * and empty or exhausted material. Extends [IllegalArgumentException] so existing callers
- * catching that type continue to work.
+ * and empty or exhausted material. Extends [IllegalArgumentException], so a catch of that type
+ * also catches it.
  *
  * @param message Description of the format defect, including decoding context.
  * @param cause The underlying decoding failure, when one exists.
@@ -21,14 +21,9 @@ public class ValFormatException(
 ) : IllegalArgumentException(message, cause)
 
 /**
- * Defines a mechanism for serializing and deserializing [IValue] instances to and from a specific material format.
+ * Serializes [IValue] instances to a material format and deserializes them back.
  *
- * This interface is generic, allowing implementations to specify the material type that they work with,
- * enabling flexibility in the type of data formats used for serialization.
- *
- * @param Material The type of the material to which the values are serialized and from which they are deserialized.
- *          This type parameter allows for implementations that work with various data representations,
- *          such as JSON, XML, binary formats, or even more domain-specific material types.
+ * @param Material The type of the serialized form.
  */
 public interface IValSerializer<Material : Any> {
     /**

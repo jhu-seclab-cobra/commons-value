@@ -19,32 +19,21 @@ import java.nio.ByteBuffer
 // Design: docs/design-serializer.md#dftbytebufferserializerimpl
 
 /**
- * A serializer implementation of [IValSerializer] for [IValue] instances that handles serialization
- * and deserialization to and from [ByteBuffer].
- * This implementation is optimized for working with compact binary formats and supports a wide range
- * of value types including primitives, collections, and compound objects.
- *
- * The serialization process encodes [IValue] instances into a [ByteBuffer], enabling efficient storage
- * and transmission, while the deserialization process reconstructs the original [IValue] objects.
- *
- * This serializer ensures compatibility with all supported [IValue] subtypes and provides robust
- * handling of both basic and complex data structures.
+ * [IValSerializer] that encodes every [IValue] subtype into a compact big-endian [ByteBuffer] and
+ * reconstructs it from that buffer.
  */
 public object DftByteBufferSerializerImpl : IValSerializer<ByteBuffer> {
     /**
      * Serializes an [IValue] instance into a [ByteBuffer].
      *
-     * This method encodes the given [IValue] into a binary format suitable for storage or transmission.
-     * Supported value types include null, strings, booleans, numeric values, ranges, lists, sets, and maps.
-     *
      * @param value The [IValue] instance to serialize.
      * @return A [ByteBuffer] containing the serialized representation of the value.
      * @throws IllegalArgumentException If value nesting exceeds the supported depth (including cyclic
-     *   value graphs), or a map key contains an unpaired UTF-16 surrogate.
+     *   value graphs), a string value holds an unpaired surrogate outside U+DC80..U+DCFF, or a map key
+     *   contains an unpaired UTF-16 surrogate.
      */
     override fun serialize(value: IValue): ByteBuffer = encode(value, depth = 0)
 
-    // Recursive encoding of one value; nesting depth is validated at every level.
     private fun encode(
         value: IValue,
         depth: Int,
@@ -117,7 +106,7 @@ public object DftByteBufferSerializerImpl : IValSerializer<ByteBuffer> {
                 containerToBuffer(Type.SET, value.map { element -> encode(element, depth + 1) })
             }
 
-            is MapVal -> { // 1 byte type | count | size_keyN | keyN | size_valueN | valueN
+            is MapVal -> { // 1 byte type | count | size_key1 | key1 | value1 | ... | size_keyN | keyN | valueN
                 val elements = value.map { (k, v) -> k.requireWellFormedUtf16().toByteArray() to encode(v, depth + 1) }
                 val bufferLength = TYPE_TAG_BYTES + SIZE_PREFIX_BYTES + elements.sumOf { (k, v) -> SIZE_PREFIX_BYTES + k.size + v.limit() }
                 val buffer = ByteBuffer.allocate(bufferLength).put(Type.MAP).putInt(value.size)

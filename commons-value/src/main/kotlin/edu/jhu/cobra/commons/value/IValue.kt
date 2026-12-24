@@ -3,9 +3,8 @@ package edu.jhu.cobra.commons.value
 // Design: docs/design-primitive.md#ivalue
 
 /**
- * Represents a generic value within the system with a flexible core property.
- * This interface is designed to encapsulate any type of value, allowing implementations
- * to define specific types of values with additional properties or behaviors.
+ * A value of this library's closed value model: a primitive ([IPrimitiveVal]) or a collection
+ * ([ICollectionVal]).
  */
 public sealed interface IValue {
     /**
@@ -31,13 +30,7 @@ public sealed interface IValue {
 // finite and rejects cyclic value graphs with a diagnosable error.
 internal const val MAX_NESTING_DEPTH = 1000
 
-/**
- * Validates a recursive value-nesting depth against [MAX_NESTING_DEPTH].
- *
- * @param depth The current nesting depth, zero for the top-level value
- * @return The validated depth
- * @throws IllegalArgumentException if [depth] exceeds [MAX_NESTING_DEPTH]
- */
+/** Returns [depth], zero at the top-level value, or throws when it exceeds [MAX_NESTING_DEPTH]. */
 internal fun checkNestingDepth(depth: Int): Int {
     require(depth <= MAX_NESTING_DEPTH) { "Value nesting exceeds $MAX_NESTING_DEPTH levels" }
     return depth

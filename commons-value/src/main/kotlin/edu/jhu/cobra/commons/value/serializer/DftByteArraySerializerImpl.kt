@@ -33,11 +33,11 @@ public object DftByteArraySerializerImpl : IValSerializer<ByteArray> {
      * @param value The [IValue] instance to serialize.
      * @return A byte array representing the serialized value.
      * @throws IllegalArgumentException If value nesting exceeds the supported depth (including cyclic
-     *   value graphs), or a map key contains an unpaired UTF-16 surrogate.
+     *   value graphs), a string value holds an unpaired surrogate outside U+DC80..U+DCFF, or a map key
+     *   contains an unpaired UTF-16 surrogate.
      */
     override fun serialize(value: IValue): ByteArray = encode(value, depth = 0)
 
-    // Recursive encoding of one value; nesting depth is validated at every level.
     private fun encode(
         value: IValue,
         depth: Int,

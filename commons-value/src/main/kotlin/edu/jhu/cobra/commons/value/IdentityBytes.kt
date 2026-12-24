@@ -27,8 +27,8 @@ private val STR_TEXT_CLOSE = ")".toByteArray(Charsets.UTF_8)
 
 /**
  * Encodes the text as the UTF-8 of each character and the three-byte generalized UTF-8 form of each unpaired
- * surrogate (`ED B3 BF` for U+DCFF), the units U+DC80..U+DCFF included. The encoding is injective on strings, and
- * a text without an unpaired surrogate gives its UTF-8. The work is linear in the length of the text.
+ * surrogate, the units U+DC80..U+DCFF included. The encoding is injective on strings, and a text without an
+ * unpaired surrogate gives its UTF-8. The work is linear in the length of the text.
  */
 public fun String.encodeGeneralizedUtf8(): ByteArray {
     if (none { it.isSurrogate() }) return toByteArray(Charsets.UTF_8)
@@ -73,10 +73,7 @@ public fun MessageDigest.updateFramed(part: ByteArray) {
 public fun String.hasSurrogatePairAt(index: Int): Boolean =
     this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()
 
-/**
- * Whether the text holds a kept surrogate, an unpaired surrogate outside U+DC80..U+DCFF. The walk reads each unit
- * once.
- */
+/** Whether the text holds a kept surrogate, an unpaired surrogate outside U+DC80..U+DCFF; one pass. */
 internal fun String.hasKeptSurrogate(): Boolean {
     forEachUnpairedSurrogate { _, unit -> if (!unit.isByteOutsideUtf8()) return true }
     return false

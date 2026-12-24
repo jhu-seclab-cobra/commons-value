@@ -15,26 +15,13 @@ private const val HEX_DIGIT_BITS = 4
 private const val HEX_DIGIT_MASK = 0xF
 private const val BYTE_MASK = 0xFF
 
-/**
- * Encodes a string holding a unit U+DC80..U+DCFF as its `StrB` frame; the byte count is spelled by
- * [Int.asHexString].
- *
- * @param value The string to encode
- * @return The frame, tag included
- */
+/** The `StrB` frame, tag included, of a string holding a unit U+DC80..U+DCFF. */
 internal fun strBytesFrame(value: StrVal): CharBuffer {
     val bytes = value.toByteArray()
     return "${Type.STR_BYTES.str}:${bytes.size.asHexString()}:${bytes.toLowercaseHex()}".asCharBuffer()
 }
 
-/**
- * Reads the body of a `StrB` frame after its tag. The byte count must be spelled as [Int.asHexString]
- * emits it and the payload must hold a byte outside UTF-8, so each value has one `StrB` material.
- *
- * @param material The buffer positioned after the tag
- * @return The decoded string
- * @throws IllegalArgumentException if the count spelling, the payload or its length is malformed
- */
+/** Reads a `StrB` body after its tag; only the spelling [strBytesFrame] writes is accepted. */
 internal fun readStrBytesBody(material: CharBuffer): StrVal {
     val spelling = material.getString(until = ':')
     val count = spelling.asHexInt()

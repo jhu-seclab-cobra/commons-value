@@ -8,11 +8,12 @@ package edu.jhu.cobra.commons.value
  *
  * Every product is checked for overflow. When no product overflows, the call gives [finishExact] of the
  * exact power. At the first product that overflows the call stops and gives [finishOverflow] of the three
- * values that still determine the power: `scale * factor^remaining` is the power, each as a double. An
- * exponent below 1 gives [finishExact] of 1. The call has no source-language rule: the caller chooses the
- * result type, and the rule for an overflow (a float, a saturated word, an error) is its continuation.
+ * values that still determine the power, which is `scale * factor^remaining`; `scale` and `factor` are
+ * doubles. An exponent below 1 gives [finishExact] of 1. The call has no source-language rule: the caller
+ * chooses the result type, and the rule for an overflow (a float, a saturated word, an error) is its
+ * continuation.
  *
- * Both parameters are inlined, so each is called once at most and the loop has no call.
+ * Both completion functions are inlined, and exactly one of them runs, once.
  *
  * @param base The base word.
  * @param exponent The power; a value below 1 is the empty product.

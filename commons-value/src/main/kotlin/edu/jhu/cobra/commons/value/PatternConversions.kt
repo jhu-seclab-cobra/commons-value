@@ -25,16 +25,12 @@ private val Unsure.regexPattern: String
         }
 
 /**
- * Converts this [StrVal] to a [Regex] pattern, with special character escaping and pattern substitution.
- *
- * This function:
- * 1. Escapes special regex characters
- * 2. Replaces COBRA-specific placeholders — both the bare core spelling (e.g. `__NumVal__`) and the
- *    `Unsure{...}` rendering produced by [Unsure.toString] — with their regex equivalents:
- *    - `Unsure.ANY` → `.*`
- *    - `Unsure.STR` → `.*`
- *    - `Unsure.NUM` → `-?\d+(\.\d+)?([eE][+-]?\d+)?`
- *    - `Unsure.BOOL` → `(true|false)`
+ * Converts this [StrVal] to a [Regex] that matches its text literally, except that each [Unsure] placeholder,
+ * written as its core or as its [Unsure.toString] rendering, matches the values it stands for:
+ * - `Unsure.ANY` → `.*`
+ * - `Unsure.STR` → `.*`
+ * - `Unsure.NUM` → `-?\d+(\.\d+)?([eE][+-]?\d+)?`
+ * - `Unsure.BOOL` → `(true|false)`
  *
  * @param doCaseIgnore Whether to make the regex case-insensitive
  * @return A [Regex] object based on this [StrVal]'s content

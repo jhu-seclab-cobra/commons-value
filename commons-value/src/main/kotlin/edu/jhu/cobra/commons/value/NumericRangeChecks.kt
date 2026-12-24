@@ -13,8 +13,8 @@ private val BIG_SHORT_MIN_VALUE = BigDecimal.valueOf(Short.MIN_VALUE.toLong())
 private val BIG_BYTE_MAX_VALUE = BigDecimal.valueOf(Byte.MAX_VALUE.toLong())
 private val BIG_BYTE_MIN_VALUE = BigDecimal.valueOf(Byte.MIN_VALUE.toLong())
 
-// Exact numeric bound check shared by every isIn*Range property. NaN and infinities have no
-// numeric value, so they are outside every range; all other numbers compare exactly via BigDecimal.
+// Range check shared by every isIn*Range property. NaN and infinities are outside every range; any other
+// number is compared as the decimal number its toString renders.
 private fun Number.isNumericallyIn(
     min: BigDecimal,
     max: BigDecimal,
@@ -26,11 +26,12 @@ private fun Number.isNumericallyIn(
     }
 
 /**
- * Checks if this number is numerically within [Long.MIN_VALUE]..[Long.MAX_VALUE].
+ * Checks if this number is within [Long.MIN_VALUE]..[Long.MAX_VALUE].
  *
  * For types that always fit ([Byte], [Short], [Int], [Long]), returns `true` immediately.
- * Other types are compared exactly via [BigDecimal]; a fractional value inside the bounds
- * counts as in range. `NaN` and infinities are never in range.
+ * Other types are compared as the decimal number their `toString` renders, which for [Double] and [Float]
+ * can differ from the binary value near a bound; a fractional value inside the bounds counts as in range.
+ * `NaN` and infinities are never in range.
  *
  * @return `true` if the number lies within the [Long] bounds, `false` otherwise
  */
@@ -42,11 +43,12 @@ public val Number.isInLongRange: Boolean
         }
 
 /**
- * Checks if this number is numerically within [Int.MIN_VALUE]..[Int.MAX_VALUE].
+ * Checks if this number is within [Int.MIN_VALUE]..[Int.MAX_VALUE].
  *
  * For types that always fit ([Byte], [Short], [Int]), returns `true` immediately.
- * Other types are compared exactly via [BigDecimal]; a fractional value inside the bounds
- * counts as in range. `NaN` and infinities are never in range.
+ * Other types are compared as the decimal number their `toString` renders, which for [Float] can differ
+ * from the binary value near a bound; a fractional value inside the bounds counts as in range.
+ * `NaN` and infinities are never in range.
  *
  * @return `true` if the number lies within the [Int] bounds, `false` otherwise
  */

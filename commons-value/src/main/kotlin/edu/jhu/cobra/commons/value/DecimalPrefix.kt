@@ -5,13 +5,10 @@ package edu.jhu.cobra.commons.value
 /**
  * The longest prefix of this text that is a signed decimal number, or `null` when there is none.
  *
- * The prefix has an optional sign (`+` or `-`), integer digits, an optional decimal point with fraction
- * digits, and an optional exponent (`e` or `E`, an optional sign, digits). It needs at least one integer or
- * fraction digit. An exponent without digits is not part of the prefix. The text is read as given: no
- * leading or trailing whitespace is skipped.
- *
- * Examples: `"5abc"` gives `"5"`, `"-.5e+3x"` gives `"-.5e+3"`, `"1."` gives `"1."`, `"1e"` gives `"1"`,
- * `"abc"` and `"."` give `null`.
+ * The prefix has an optional sign (`+` or `-`), integer digits, an optional decimal point with optional
+ * fraction digits, and an optional exponent (`e` or `E`, an optional sign, digits). It needs at least one
+ * integer or fraction digit. An exponent without digits is not part of the prefix. The text is read as
+ * given: no leading or trailing whitespace is skipped.
  *
  * @return The prefix as a substring of this text, or `null` when no prefix exists.
  */
