@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-bounded-join.md#boundedjoinelementout-m-out-t-out-s--any
+
 /**
  * An element of a [BoundedJoin] over members of type [M], type-set elements of type [T] and non-null summaries of
  * type [S].

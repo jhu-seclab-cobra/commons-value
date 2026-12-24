@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#unsure
+
 /**
  * Represents an undefined or uncertain value in the storage system.
  *

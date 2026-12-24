@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-sequences.md#storedvalueorder
+
 /**
  * A total order on absent values, [IntVal], [StrVal] and [ListVal], for choosing one existing value among several
  * without re-encoding it.

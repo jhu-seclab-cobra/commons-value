@@ -16,6 +16,8 @@ import edu.jhu.cobra.commons.value.strVal
 import edu.jhu.cobra.commons.value.toByteArray
 import java.nio.ByteBuffer
 
+// Design: docs/design-serializer.md#dftbytearrayserializerimpl
+
 /**
  * [IValSerializer] that encodes every [IValue] subtype into a compact big-endian byte array and
  * reconstructs it from that array.

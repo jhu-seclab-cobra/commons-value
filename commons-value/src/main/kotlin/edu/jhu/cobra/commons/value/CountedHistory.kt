@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-counted-history.md#class--type-specifications
+
 /**
  * An immutable counted history of keys over a persistent list of trees.
  *

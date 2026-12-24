@@ -12,6 +12,8 @@ Public extension functions in edu.jhu.cobra.commons.value convert native inputs 
 
 ### NumericConversions (extension properties)
 
+Code: `NumericConversions.kt`
+
 **`Long.intVal: IntVal`** -- Wraps Long as IntVal.
 
 **`Int.intVal: IntVal`** -- Widens Int to Long, wraps as IntVal.
@@ -28,23 +30,35 @@ Public extension functions in edu.jhu.cobra.commons.value convert native inputs 
 
 **`String.floatVal: FloatVal`** -- Parses string as a 64-bit floating-point number, returns FloatVal. Throws `NumberFormatException` on invalid input.
 
+### Decimal prefix (extension function)
+
+Code: `DecimalPrefix.kt`
+
 **`String.decimalPrefix(): String?`** -- The longest signed decimal prefix of the text as given, or null when it has none ([spec-decimal-prefix.md](spec-decimal-prefix.md)).
+
+### Checked power (top-level function)
+
+Code: `CheckedPower.kt`
 
 **`checkedPower(base, exponent, finishExact, finishOverflow)`** -- Integer power of signed 64-bit words; the first overflow hands the pending product to `finishOverflow` ([spec-checked-power.md](spec-checked-power.md)).
 
-**`StoredValueOrder: Comparator<IValue?>`** -- Orders absent values, `IntVal`, `StrVal` and `ListVal` by kind, then content ([spec-value-order.md](spec-value-order.md)).
-
 ### NumericRangeChecks (extension properties)
+
+Code: `NumericRangeChecks.kt`
 
 **`Number.isInLongRange / isInIntRange / isInShortRange / isInByteRange: Boolean`** — Integer types that fit entirely in the target range pass directly. Nonfinite floating inputs return `false`. For all other inputs, compare `BigDecimal(toString())` with the inclusive bounds. Invalid decimal text raises `NumberFormatException`.
 
 ### PatternConversions (extension functions)
+
+Code: `PatternConversions.kt`
 
 **`StrVal.toRegex(doCaseIgnore: Boolean = false): Regex`** -- Escapes special regex chars, replaces Unsure placeholders with regex patterns (ANY/STR -> `.*`, NUM -> `-?\d+(\.\d+)?([eE][+-]?\d+)?`, BOOL -> `(true|false)`).
 
 **`Unsure.toRegex(doCaseIgnore: Boolean = false): Regex`** -- Returns regex pattern corresponding to Unsure type.
 
 ### PrimitiveConversions (extension functions)
+
+Code: `PrimitiveConversions.kt`
 
 **`String.strVal: StrVal`** -- Wraps String as StrVal.
 
@@ -66,9 +80,13 @@ Primitive comparison is the `IPrimitiveVal.compareTo` member: [design-primitive.
 
 ### JsonTreeConversions (extension function)
 
+Code: `JsonTreeConversions.kt`
+
 **`IValue.toJsonTree(): Any?`** -- Projects the value onto a JSON tree of plain JVM objects: `null`, `String`, `Long`, `Double`, `Boolean`, `List<Any?>`, `Map<String, Any?>`. Non-finite Double values remain NaN or infinities in the JVM projection; the caller chooses rejection, replacement or a writer-specific representation before strict JSON encoding. The module carries no JSON dependency. One-way and deterministic: `Unsure` renders as its enum name, `RangeVal` as the two-element list of its bounds, map entries sort by key, set elements sort in the canonical order of their projected trees (kind rank null < Boolean < Number < String < List < Map, then content). Equal values project onto equal trees. Throws `IllegalArgumentException` on nesting deeper than `MAX_NESTING_DEPTH`.
 
 ### CollectionConversions (extension properties)
+
+Code: `CollectionConversions.kt`
 
 **`Collection<*>.listVal: ListVal`** — Converts each element with `toVal`; an unsupported nested input raises `IllegalArgumentException`.
 
@@ -87,6 +105,8 @@ Primitive comparison is the `IPrimitiveVal.compareTo` member: [design-primitive.
 **`MapVal?.orEmpty(): MapVal`** — Returns self or empty MapVal if null.
 
 ### ValueConversions (top-level extension)
+
+Code: `ValueConversions.kt`
 
 **`Any?.toVal: IValue`** -- Universal converter: IValue -> identity (checked first, so Collection Value instances are never re-wrapped), List -> ListVal, Map -> MapVal, IntRange/LongRange -> RangeVal, Set -> SetVal, every other input -> `Any?.primitiveVal`. Throws `IllegalArgumentException` for unsupported types.
 

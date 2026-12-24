@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-byte-operations.md#byte-and-ascii-operations
+
 /**
  * Folds ASCII uppercase letters `A`..`Z` to lowercase `a`..`z` and leaves every other character unchanged.
  *

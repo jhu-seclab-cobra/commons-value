@@ -14,7 +14,7 @@ check(result == IntVal(2L))
 
 ## Binary Conversion (`computeConverted`)
 
-Declared in `BinaryConversion.kt`:
+Code: `BinaryConversion.kt`
 
 ```kotlin
 public inline fun <T : IPrimitiveVal> computeConverted(
@@ -35,7 +35,7 @@ Converts `left` and then `right` with `convert`, and returns `op(first, second)`
 
 ## Numeric Zero Check (`IPrimitiveVal.isZero`)
 
-Declared in `NumericZeroCheck.kt`:
+Code: `NumericZeroCheck.kt`
 
 **`IPrimitiveVal.isZero(): Boolean`** -- Returns `true` when the receiver is `IntVal` with `core == 0L` or `FloatVal` with `core == 0.0` (including `-0.0`), and `false` for every other Primitive Value (`FloatVal` `NaN`, nonzero numbers, `StrVal`, `BoolVal`, `NullVal`, `Unsure`). Performs a direct type check and numeric comparison with no allocation and no `BigDecimal`.
 
@@ -48,7 +48,7 @@ Declared in `NumericZeroCheck.kt`:
 
 ## Boolean Operations (`BoolVal`)
 
-Declared in `BooleanOperations.kt`:
+Code: `BooleanOperations.kt`
 
 - **`operator fun BoolVal.not(): BoolVal`** -- Returns `BoolVal.T` when `core` is `false`, `BoolVal.F` when `core` is `true`.
 - **`infix fun BoolVal.and(other: BoolVal): BoolVal`** -- Returns `BoolVal.T` when both `core` fields are `true`, `BoolVal.F` otherwise.

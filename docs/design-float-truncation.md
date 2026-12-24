@@ -4,6 +4,8 @@
 
 ## Function
 
+Code: `FloatTruncation.kt`
+
 **`Double.truncatedIntVal(): IntVal?`** -- The `IntVal` of the value truncated toward zero when the value lies in the signed 64-bit range, and `null` otherwise.
 
 - The lower bound -2^63 is inside; the upper bound 2^63 is outside.

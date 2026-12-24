@@ -8,6 +8,8 @@ import edu.jhu.cobra.commons.value.isByteOutsideUtf8
 import java.nio.BufferUnderflowException
 import java.nio.charset.CharacterCodingException
 
+// Design: docs/design-serializer.md#wirevalidation-validation-helpers
+
 /**
  * Validates that a string contains no unpaired UTF-16 surrogate characters.
  *

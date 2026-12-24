@@ -2,6 +2,8 @@ package edu.jhu.cobra.commons.value.serializer
 
 import edu.jhu.cobra.commons.value.IValue
 
+// Design: docs/design-serializer.md#ivalserializermaterial--any
+
 /**
  * Signals that serialized material is malformed and cannot be deserialized into an [IValue].
  *

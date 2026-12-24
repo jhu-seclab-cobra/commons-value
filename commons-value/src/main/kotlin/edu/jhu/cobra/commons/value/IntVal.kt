@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#intval
+
 /**
  * Represents an integer value backed by [Long].
  *

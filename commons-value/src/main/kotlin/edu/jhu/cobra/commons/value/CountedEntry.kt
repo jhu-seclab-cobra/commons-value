@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-counted-history.md#class--type-specifications
+
 /**
  * One immutable key and integer count stored in a [CountedHistory].
  *

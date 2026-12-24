@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#strval
+
 /**
  * Represents a string value that stands for a byte sequence.
  *

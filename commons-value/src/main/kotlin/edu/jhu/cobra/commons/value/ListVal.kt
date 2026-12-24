@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-collection.md#listval
+
 /**
  * Represents a list of [IValue] objects as a [MutableList] backed by [core].
  *

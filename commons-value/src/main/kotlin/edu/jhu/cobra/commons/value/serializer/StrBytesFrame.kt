@@ -5,6 +5,8 @@ import edu.jhu.cobra.commons.value.strVal
 import edu.jhu.cobra.commons.value.toByteArray
 import java.nio.CharBuffer
 
+// Design: docs/design-serializer.md#dftcharbufferserializerimpl
+
 // The character-buffer STR_BYTES frame: StrB:<byte count>:<two lowercase hex digits per byte>.
 
 private const val HEX_DIGITS = "0123456789abcdef"

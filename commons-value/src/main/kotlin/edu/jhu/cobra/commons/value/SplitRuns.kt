@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-split-runs.md#function
+
 /**
  * Splits [items] into parts by splitting each text item at matches of [separator], keeping opaque items whole in
  * the current part, and builds one result per part with [assemble].

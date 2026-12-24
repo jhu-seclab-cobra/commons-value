@@ -12,6 +12,8 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 
 ### IValSerializer\<Material : Any\>
 
+Code: `serializer/IValSerializer.kt`
+
 **Responsibility:** Interface defining serialization and deserialization of IValue to/from a material format. `Material` is upper-bounded by `Any` (non-nullable). Declares `ValFormatException`, the single malformed-input error type.
 
 **Methods:**
@@ -36,6 +38,8 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 
 ### DftByteArraySerializerImpl
 
+Code: `serializer/DftByteArraySerializerImpl.kt`
+
 **Responsibility:** Stateless singleton serializer converting IValue to/from `ByteArray` using binary format with type-byte prefix.
 
 **Serialization Format:** `[type_byte][payload_bytes]`. Lists and sets use size-prefixed element blocks. Maps encode key bytes and value bytes with size prefixes. Ranges encode a size prefix for the first bound followed by two tagged 8-byte Longs. Strings carry no length prefix: the payload extends to the end of the value's window. A string payload is the bytes of `StrVal.toByteArray()`, read back by `ByteArray.strVal`: a string without an unpaired unit U+DC80..U+DCFF is `[STR][payload]`, its UTF-8 bytes, and a string holding one is `[STR_BYTES][payload]`.
@@ -44,6 +48,8 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 
 ### DftByteBufferSerializerImpl
 
+Code: `serializer/DftByteBufferSerializerImpl.kt`
+
 **Responsibility:** Stateless singleton serializer converting IValue to/from `ByteBuffer` using binary format with type-byte prefix and element count for collections.
 
 **Serialization Format:** `[type_byte][count (for collections)][elements]`. Strings are length-prefixed, and a string payload is the bytes of `StrVal.toByteArray()`, read back by `ByteArray.strVal`: a string without an unpaired unit U+DC80..U+DCFF is `[STR][Int length][payload]`, its UTF-8 bytes, and a string holding one is `[STR_BYTES][Int length][payload]`. Booleans use distinct type bytes (BOOL_TRUE/BOOL_FALSE). IntVal serializes as 8-byte Long. FloatVal serializes as 8-byte Double. Ranges store two tagged 8-byte Longs (INT tag before each bound).
@@ -51,6 +57,8 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 ---
 
 ### DftCharBufferSerializerImpl
+
+Code: `serializer/DftCharBufferSerializerImpl.kt`, `serializer/StrBytesFrame.kt`
 
 **Responsibility:** Stateless singleton serializer converting IValue to/from `CharBuffer` using human-readable text format.
 
@@ -63,6 +71,8 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 ---
 
 ### Type
+
+Code: `serializer/Type.kt`
 
 **Responsibility:** Enum mapping each value type to a unique byte tag and string label for serialization.
 
@@ -82,6 +92,8 @@ Public IValSerializer implementations and Type are in edu.jhu.cobra.commons.valu
 
 ### WireValidation (validation helpers)
 
+Code: `serializer/WireValidation.kt`
+
 Internal validation helpers shared by the serializer implementations.
 
 **`MAX_NESTING_DEPTH` (internal const, value 1000)** -- Maximum supported Value-occurrence depth, with the root at depth zero. Declared in `IValue.kt` with `checkNestingDepth(depth: Int): Int`; serializers check every occurrence and copy traversal checks mutable containers. The accepted bound is shared by copying and serialization; [collection Open Gaps](design-collection.md#open-gaps) records the copy implementation difference at immutable leaves. The bound limits recursive stack use and rejects cyclic Value graphs.
@@ -99,6 +111,8 @@ Internal validation helpers shared by the serializer implementations.
 **`requireDecodedType<T : IValue>(value: IValue, context: String): T`** — Returns `value` as `T` or throws `IllegalArgumentException` on a type mismatch. Both binary decoders require `IntVal` for each range bound.
 
 ### WireFormat (extension functions)
+
+Code: `serializer/WireFormat.kt`
 
 Buffer and encoding helpers shared by the serializer implementations.
 

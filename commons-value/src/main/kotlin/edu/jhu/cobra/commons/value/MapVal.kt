@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-collection.md#mapval
+
 /**
  * Represents a map with string keys and [IValue] values as a [MutableMap] backed by [core].
  *

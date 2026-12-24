@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#decimal-prefix-extension-function
+
 /**
  * The longest prefix of this text that is a signed decimal number, or `null` when there is none.
  *

@@ -2,6 +2,8 @@ package edu.jhu.cobra.commons.value
 
 import java.math.BigDecimal
 
+// Design: docs/design-collection.md#rangeval
+
 /**
  * Represents a range of integer values defined by a start and end boundary.
  *

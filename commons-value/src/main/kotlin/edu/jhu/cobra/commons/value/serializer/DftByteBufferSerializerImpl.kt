@@ -16,6 +16,8 @@ import edu.jhu.cobra.commons.value.strVal
 import edu.jhu.cobra.commons.value.toByteArray
 import java.nio.ByteBuffer
 
+// Design: docs/design-serializer.md#dftbytebufferserializerimpl
+
 /**
  * A serializer implementation of [IValSerializer] for [IValue] instances that handles serialization
  * and deserialization to and from [ByteBuffer].

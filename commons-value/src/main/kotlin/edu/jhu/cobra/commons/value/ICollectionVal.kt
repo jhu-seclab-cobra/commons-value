@@ -2,6 +2,8 @@ package edu.jhu.cobra.commons.value
 
 import kotlin.math.ceil
 
+// Design: docs/design-collection.md#icollectionval
+
 // Default load factor of HashMap and LinkedHashSet; fixed by the JDK collection implementations.
 private const val HASH_LOAD_FACTOR = 0.75
 

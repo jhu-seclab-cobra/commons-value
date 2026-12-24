@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#nullval
+
 /**
  * Represents a null value in the storage system.
  * As a [data object], all instances of [NullVal] are inherently equal, as they represent the same conceptual null value.

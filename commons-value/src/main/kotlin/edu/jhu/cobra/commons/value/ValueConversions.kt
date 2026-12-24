@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#valueconversions-top-level-extension
+
 /**
  * Converts any value to its corresponding [IValue] representation. This is useful for converting
  * primitive types, collections, maps, and ranges into a uniform [IValue] type.

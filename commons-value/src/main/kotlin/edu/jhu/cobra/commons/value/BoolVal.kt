@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#boolval
+
 /**
  * Represents a boolean value in the storage system.
  *

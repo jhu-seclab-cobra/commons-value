@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#strval
+
 // The codec between a byte sequence and the canonical text of a StrVal.
 
 // A unit U+DC80..U+DCFF stands for the byte 80..FF of its low eight bits.

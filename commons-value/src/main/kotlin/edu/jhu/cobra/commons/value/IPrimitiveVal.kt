@@ -2,6 +2,8 @@ package edu.jhu.cobra.commons.value
 
 import java.math.BigDecimal
 
+// Design: docs/design-primitive.md#iprimitiveval
+
 /**
  * A sealed interface that represents a primitive value in the storage system.
  * This interface extends [IValue], providing a common structure for all primitive data types.

@@ -13,6 +13,9 @@
 | [design-counted-history.md](design-counted-history.md) | Immutable counted key entries and persistent history over StoredTreeLink |
 | [design-split-runs.md](design-split-runs.md) | Caller interface for splitting text runs |
 | [design-primitive-operations.md](design-primitive-operations.md) | Binary conversion, numeric zero check and Boolean operations on primitives |
+| [design-bounded-join.md](design-bounded-join.md) | Bounded join types and policy |
+| [design-byte-operations.md](design-byte-operations.md) | Byte operations, literal runs and identity bytes |
+| [design-sequences.md](design-sequences.md) | Combinations, ordered comparison and structural order |
 | [spec-copy.md](spec-copy.md) | Structural copying of nested values |
 | [spec-serialization.md](spec-serialization.md) | Encoding, decoding and validation of complete frames |
 | [spec-trees.md](spec-trees.md) | Weighted prepend, checked decoding and preorder traversal |

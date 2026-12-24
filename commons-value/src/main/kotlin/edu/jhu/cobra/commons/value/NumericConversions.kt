@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#numericconversions-extension-properties
+
 /**
  * Converts this [Long] to an [IntVal] representation.
  *

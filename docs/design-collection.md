@@ -12,6 +12,8 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 
 ### ICollectionVal
 
+Code: `ICollectionVal.kt`
+
 **Responsibility:** Sealed interface for aggregate value types containing multiple values.
 
 **State/Fields:** Inherits `core` from `IValue`.
@@ -31,6 +33,8 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 ---
 
 ### ListVal
+
+Code: `ListVal.kt`
 
 **Responsibility:** Mutable ordered Collection Value; `MutableList<IValue>` by delegation to `core`.
 
@@ -56,6 +60,8 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 
 ### SetVal
 
+Code: `SetVal.kt`
+
 **Responsibility:** Mutable insertion-ordered set value; `MutableSet<IValue>` by delegation to `core`.
 
 **State/Fields:**
@@ -78,6 +84,8 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 ---
 
 ### MapVal
+
+Code: `MapVal.kt`
 
 **Responsibility:** Mutable string-keyed map value; `MutableMap<String, IValue>` by delegation to `core`.
 
@@ -104,6 +112,8 @@ Public collection types in module commons-value implement ICollectionVal; mutabl
 ---
 
 ### RangeVal
+
+Code: `RangeVal.kt`
 
 **Responsibility:** Represents an inclusive integer range as a Collection Value.
 

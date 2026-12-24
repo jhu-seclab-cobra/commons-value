@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-bounded-join.md#boundedjoinpolicym-t-s--any
+
 /**
  * Caller-supplied member, type-set and summary rules for [BoundedJoin].
  *

@@ -2,6 +2,8 @@ package edu.jhu.cobra.commons.value
 
 import java.math.BigDecimal
 
+// Design: docs/design-conversions.md#numericrangechecks-extension-properties
+
 private val BIG_LONG_MAX_VALUE = BigDecimal.valueOf(Long.MAX_VALUE)
 private val BIG_LONG_MIN_VALUE = BigDecimal.valueOf(Long.MIN_VALUE)
 private val BIG_INT_MAX_VALUE = BigDecimal.valueOf(Int.MAX_VALUE.toLong())

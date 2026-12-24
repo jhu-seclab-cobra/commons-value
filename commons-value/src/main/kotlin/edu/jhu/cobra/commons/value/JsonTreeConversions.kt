@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#jsontreeconversions-extension-function
+
 /**
  * Projects this value onto a JSON tree of plain JVM objects: `null`, [String], [Long], [Double],
  * [Boolean], [List] and [Map] with [String] keys. Any JSON writer serializes the result directly,

@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-trees.md#class--type-specifications
+
 // A list of trees that is not empty consists of the weight of its first tree, that tree and the other trees.
 private const val TREES_SIZE = 3
 

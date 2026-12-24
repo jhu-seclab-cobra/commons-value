@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive-operations.md#numeric-zero-check-iprimitivevaliszero
+
 /**
  * Checks whether this [IPrimitiveVal] is the number zero.
  *

@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-float-truncation.md#function
+
 /**
  * The [IntVal] of this value truncated toward zero, or `null` when the value lies outside the signed 64-bit range.
  *

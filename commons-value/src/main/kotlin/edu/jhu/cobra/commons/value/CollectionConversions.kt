@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#collectionconversions-extension-properties
+
 /**
  * Converts a collection of values into a [ListVal].
  *

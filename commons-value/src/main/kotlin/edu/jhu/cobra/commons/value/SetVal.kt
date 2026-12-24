@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-collection.md#setval
+
 /**
  * Represents a set of [IValue] objects as a [MutableSet] backed by [core].
  *

@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-sequences.md#foreachcombinationgroups-action
+
 /**
  * Runs [action] on each combination that takes one element from every list in [groups], in group order, one
  * combination at a time.

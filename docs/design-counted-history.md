@@ -8,6 +8,8 @@ A counted history records key and count pairs in a [Persistent list of trees](gl
 
 ## Class / Type Specifications
 
+Code: `CountedEntry.kt`, `CountedHistory.kt`
+
 - `CountedEntry<out K>(key: K, count: Int)` stores a key reference and a count. The caller keeps the key stable while any version uses it. Equality and hashing use both fields.
 - `CountedHistory<K>(trees: StoredTreeLink<CountedEntry<K>>?, size: Int)` (`CountedHistory.kt`) is an immutable history over a nullable persistent list of trees root `trees` and an entry count `size`. A null `trees` root with `size` 0 denotes the empty history. Both properties and the primary constructor are public so callers can inspect sharing by identity or wrap `StoredTreeLink` observers.
 

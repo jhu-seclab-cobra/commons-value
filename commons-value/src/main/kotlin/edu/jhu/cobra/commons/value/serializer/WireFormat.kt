@@ -3,6 +3,8 @@ package edu.jhu.cobra.commons.value.serializer
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
 
+// Design: docs/design-serializer.md#wireformat-extension-functions
+
 // Every serialized value starts with one type identifier byte.
 internal const val TYPE_TAG_BYTES = 1
 

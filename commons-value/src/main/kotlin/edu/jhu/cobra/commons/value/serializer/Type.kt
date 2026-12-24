@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value.serializer
 
+// Design: docs/design-serializer.md#type
+
 /**
  * Type tags that discriminate value kinds in serialized material.
  *

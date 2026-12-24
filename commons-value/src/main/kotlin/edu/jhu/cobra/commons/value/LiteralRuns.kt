@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-byte-operations.md#literal-runs
+
 /**
  * Merges consecutive literal elements of [parts] into the canonical text of their joined bytes, drops an
  * empty literal run beside another element, and returns a single empty literal when no element remains.

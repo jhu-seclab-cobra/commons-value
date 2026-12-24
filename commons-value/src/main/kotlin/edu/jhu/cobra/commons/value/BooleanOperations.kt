@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive-operations.md#boolean-operations-boolval
+
 /**
  * Returns the logical negation of this [BoolVal].
  *

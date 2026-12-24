@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#ivalue
+
 /**
  * Represents a generic value within the system with a flexible core property.
  * This interface is designed to encapsulate any type of value, allowing implementations

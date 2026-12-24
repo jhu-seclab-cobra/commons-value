@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive-operations.md#binary-conversion-computeconverted
+
 /**
  * Converts [left] and then [right] with [convert], and applies [op] only when both conversions succeed.
  *

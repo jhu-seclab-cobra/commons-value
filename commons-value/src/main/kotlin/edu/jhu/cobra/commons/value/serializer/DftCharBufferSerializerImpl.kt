@@ -14,6 +14,8 @@ import edu.jhu.cobra.commons.value.Unsure
 import edu.jhu.cobra.commons.value.checkNestingDepth
 import java.nio.CharBuffer
 
+// Design: docs/design-serializer.md#dftcharbufferserializerimpl
+
 /**
  * A serializer implementation for [IValue] instances that handles serialization and deserialization
  * to and from [CharBuffer]. This implementation uses a string-based format for debugging purposes

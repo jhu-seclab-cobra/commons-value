@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-sequences.md#firstdifferencekeys-result-compare
+
 /**
  * The outcome of comparing one element in an ordered sequence: a three-way [order] (negative, zero, positive, or
  * null when unknown), whether normal execution [canReturn], and whether the comparison [mayRaise] an exception.

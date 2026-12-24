@@ -6,6 +6,8 @@ The public types in `edu.jhu.cobra.commons.value` of commons-value implement the
 
 ## Class / Type Specifications
 
+Code: `StoredTrees.kt`
+
 - `StoredTree<E>` holds a captured `entry` and its nullable `left` and `right` children. Only the module constructs trees.
 - `StoredTreeLink<E>` holds the first tree's `weight`, the `tree` and the remaining links in `rest`. A null root denotes an empty sequence. Callers can inspect sharing by identity. Its protected constructor and open properties allow observers to count reads while preserving the original weight, tree and suffix contents.
 - `StoredTrees(propertyKey: String)` uses the caller's key in diagnostics. The encoded empty list is `[]`. A link is `[weight, tree, rest]` with an `IntVal` weight. A tree is `[entry]` or `[entry, left, right]`. The two three-field lengths are private constants fixed by this layout.

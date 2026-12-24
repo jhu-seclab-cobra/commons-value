@@ -1,6 +1,6 @@
 # commons-value — Literal runs and anchored byte matching
 
-`LiteralRuns.kt` in `edu.jhu.cobra.commons.value` provides canonical merging of adjacent literal runs and anchored byte-wise matching of literal parts separated by gaps. Neither declaration carries a source-language rule or a consumer's segment type: callers supply a projection from their own part type to literal text or `null` for a non-literal gap. Their signatures belong in [design-conversions.md](design-conversions.md).
+`LiteralRuns.kt` in `edu.jhu.cobra.commons.value` provides canonical merging of adjacent literal runs and anchored byte-wise matching of literal parts separated by gaps. Neither declaration carries a source-language rule or a consumer's segment type: callers supply a projection from their own part type to literal text or `null` for a non-literal gap. Their signatures are listed in [design-byte-operations.md](design-byte-operations.md#literal-runs).
 
 ## Merge literal runs (`mergeLiteralRuns`)
 

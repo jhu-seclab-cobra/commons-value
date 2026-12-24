@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#checked-power-top-level-function
+
 /**
  * Raises [base] to the non-negative power [exponent] by square and multiply on signed 64-bit words, and
  * hands the outcome to a completion function.

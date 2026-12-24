@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-bounded-join.md#boundedjoinm-t-s--any
+
 /**
  * The least-upper-bound join over [BoundedJoinElement] values bounded by [k] exact members.
  *

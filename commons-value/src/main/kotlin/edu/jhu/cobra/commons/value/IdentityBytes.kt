@@ -4,6 +4,8 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
+// Design: docs/design-byte-operations.md#identity-bytes
+
 // The byte encoding of text and values that a digest of identities reads; the page is docs/spec-identity-bytes.md.
 
 private const val SURROGATE_FORM_BYTES = 3

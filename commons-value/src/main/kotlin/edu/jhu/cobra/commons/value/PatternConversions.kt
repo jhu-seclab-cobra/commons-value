@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-conversions.md#patternconversions-extension-functions
+
 // Characters that carry special meaning in regex syntax; each is escaped so pattern text matches literally.
 private val REGEX_METACHARACTERS = ".^$*+?-()[]{}\\|".toSet()
 

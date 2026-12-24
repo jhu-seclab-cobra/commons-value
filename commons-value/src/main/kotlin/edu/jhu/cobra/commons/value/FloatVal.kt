@@ -1,5 +1,7 @@
 package edu.jhu.cobra.commons.value
 
+// Design: docs/design-primitive.md#floatval
+
 /**
  * Represents a floating-point value backed by [Double].
  *

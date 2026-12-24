@@ -4,6 +4,8 @@ Callers of `splitTextRuns` supply the text projection, item constructor, separat
 
 ## Function
 
+Code: `SplitRuns.kt`
+
 ```kotlin
 public inline fun <S, P> splitTextRuns(
     items: List<S>,

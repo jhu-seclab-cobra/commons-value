@@ -25,7 +25,7 @@ Related design documents:
 
 ### IValue
 
-**Responsibility:** Root sealed interface for all Value types.
+**Responsibility:** Root sealed interface for all Value types. Code: `IValue.kt`
 
 **State/Fields:**
 - `core: Any?` -- The actual data content of the value.
@@ -40,7 +40,7 @@ Related design documents:
 
 ### IPrimitiveVal
 
-**Responsibility:** Sealed interface for atomic values. Comparison orders the equivalence classes described in [the model](model.md#invariants).
+**Responsibility:** Sealed interface for atomic values. Comparison orders the equivalence classes described in [the model](model.md#invariants). Code: `IPrimitiveVal.kt`
 
 **State/Fields:** Inherits `core` from `IValue`.
 
@@ -54,7 +54,7 @@ Related design documents:
 
 ### StrVal
 
-**Responsibility:** Wraps a `String` as a Value that stands for a byte sequence, with string manipulation utilities.
+**Responsibility:** Wraps a `String` as a Value that stands for a byte sequence, with string manipulation utilities. Code: `StrVal.kt`, `StrValBytes.kt`
 
 **State/Fields:**
 - `core: String` -- The canonical text of the string's bytes ([model invariants](model.md#invariants)): each well-formed UTF-8 sequence is its character, each other byte `XX` in 80..FF is the unpaired unit U+DCXX, and each unpaired surrogate outside U+DC80..U+DCFF is the unit the constructor received. Equality, `hashCode` and `toString` (`StrVal{<core>}`) read `core`.
@@ -92,7 +92,7 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 
 ### IntVal
 
-**Responsibility:** Wraps a `Long` as an integer Primitive Value. All integer types (Byte, Short, Int, Long) are normalized to Long at construction.
+**Responsibility:** Wraps a `Long` as an integer Primitive Value. All integer types (Byte, Short, Int, Long) are normalized to Long at construction. Code: `IntVal.kt`
 
 **State/Fields:**
 - `core: Long` -- The 64-bit integer content.
@@ -115,7 +115,7 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 
 ### FloatVal
 
-**Responsibility:** Wraps a `Double` as a floating-point Primitive Value. All floating types (Float, Double) are normalized to Double at construction.
+**Responsibility:** Wraps a `Double` as a floating-point Primitive Value. All floating types (Float, Double) are normalized to Double at construction. Code: `FloatVal.kt`
 
 **State/Fields:**
 - `core: Double` -- The IEEE 754 64-bit float content.
@@ -138,7 +138,7 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 
 ### BoolVal
 
-**Responsibility:** Wraps a `Boolean` as a Value. Singleton-enforced: private constructor prevents external instantiation.
+**Responsibility:** Wraps a `Boolean` as a Value. Singleton-enforced: private constructor prevents external instantiation. Code: `BoolVal.kt`
 
 **State/Fields:**
 - `core: Boolean` -- The actual boolean content.
@@ -162,7 +162,7 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 
 ### NullVal
 
-**Responsibility:** Singleton representing a null Primitive Value.
+**Responsibility:** Singleton representing a null Primitive Value. Code: `NullVal.kt`
 
 **State/Fields:**
 - `core: Nothing?` always returns `null`.
@@ -171,7 +171,7 @@ The methods above are text operations on `core`; a byte operation reads `toByteA
 
 ### Unsure
 
-**Responsibility:** Enum representing uncertain/placeholder values for pattern matching scenarios.
+**Responsibility:** Enum representing uncertain/placeholder values for pattern matching scenarios. Code: `Unsure.kt`
 
 **State/Fields:**
 - `core: String` -- Internal identifier string (e.g., `__StrVal__`, `__NumVal__`).

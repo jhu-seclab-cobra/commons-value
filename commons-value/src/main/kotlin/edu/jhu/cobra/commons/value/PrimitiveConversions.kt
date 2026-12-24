@@ -4,6 +4,8 @@ import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.pathString
 
+// Design: docs/design-conversions.md#primitiveconversions-extension-functions
+
 /**
  * Converts this string to a [StrVal].
  *
