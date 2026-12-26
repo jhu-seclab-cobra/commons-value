@@ -6,7 +6,7 @@
 [![last commit](https://img.shields.io/github/last-commit/jhu-seclab-cobra/commons-value)](https://github.com/jhu-seclab-cobra/commons-value/commits/main)
 [![JitPack](https://jitpack.io/v/jhu-seclab-cobra/commons-value.svg)](https://jitpack.io/#jhu-seclab-cobra/commons-value)
 ![Repo Size](https://img.shields.io/github/repo-size/jhu-seclab-cobra/commons-value)
-[![license](https://img.shields.io/github/license/jhu-seclab-cobra/commons-value)](./LICENSE)
+[![GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 
 > Common value: a value shared across analysis modules.
 
@@ -76,4 +76,6 @@ Agent-consumable documentation index at [docs/llms.txt](docs/llms.txt) (llmstxt.
 
 ## License
 
-[GPL-2.0](LICENSE)
+[GPL-2.0-or-later](LICENSE)
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
